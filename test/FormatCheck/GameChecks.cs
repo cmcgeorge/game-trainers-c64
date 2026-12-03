@@ -1,0 +1,234 @@
+using C64Trainers.Core.Games;
+using C64Trainers.Core.Memory;
+using GhostbustersTrainer.Game;
+using PhantomsOfTheAsteroidTrainer.Game;
+using RaidOverMoscowTrainer.Game;
+
+namespace FormatCheck;
+
+/// <summary>The three game definitions and the features particular to each.</summary>
+internal static class GameChecks
+{
+    public static readonly GameDefinition[] All = { GhostbustersGame.Definition, PhantomsGame.Definition, RaidOverMoscowGame.Definition };
+
+    /// <summary>Rules every definition must obey.</summary>
+    public static void Definitions()
+    {
+        foreach (var game in All)
+        {
+            Check.That(game.Signatures.Count >= 3 && game.Signatures.All(s => s.Bytes.Length >= 12), game.Name + ": enough signatures, each long enough");
+            Check.That(game.JoystickPort is 1 or 2, game.Name + ": joystick port");
+            Check.Equal(game.Fields.Count, game.Fields.Select(f => f.Key).Distinct().Count(), game.Name + ": field keys are unique");
+            Check.Equal(game.Patches.Count, game.Patches.Select(p => p.Key).Distinct().Count(), game.Name + ": patch keys are unique");
+
+            var sites = game.Patches.SelectMany(p => p.Sites).ToList();
+            // A patch inside a signature would make the trainer stop recognising the game it had just patched.
+            var changed = sites.SelectMany(s => Enumerable.Range(s.Address, s.Original.Length)).ToList();
+            changed.AddRange(game.Fields.SelectMany(f => Enumerable.Range(f.Address, f.Codec.Length)));
+            changed.AddRange(game.Flags.Select(f => f.Address));
+            Check.Equal(changed.Count, changed.Distinct().Count(), game.Name + ": nothing the trainer writes overlaps");
+            Check.That(!game.Signatures.Any(s => changed.Any(a => a >= s.Address && a < s.Address + s.Bytes.Length)), game.Name + ": signatures are never written to");
+
+            foreach (var site in sites)
+                Check.That(site.Original.Length == site.Patched.Length && !site.Original.SequenceEqual(site.Patched), $"{game.Name}: patch at ${site.Address:X4} changes something");
+            foreach (var field in game.Fields)
+            {
+                foreach (long value in new[] { field.Minimum, field.Maximum })
+                {
+                    long allowed = field.Clamp(value);
+                    var ram = new byte[C64.RamSize];
+                    field.Encode(value).CopyTo(ram, field.Address);
+                    Check.Equal(allowed, field.Read(ram), $"{game.Name}: {field.Name} round-trips {value}");
+                }
+                Check.That(field.Help.Length > 0, $"{game.Name}: {field.Name} is explained");
+            }
+            var (session, memory) = Fake.Session(game);
+            foreach (var patch in game.Patches)
+            {
+                Check.Equal(PatchState.On, session.SetPatch(patch, true), $"{game.Name}: '{patch.Name}' goes on");
+                Check.That(session.Tick(), $"{game.Name}: still recognised with '{patch.Name}' on");
+            }
+            foreach (var patch in game.Patches) session.SetPatch(patch, false);
+            Check.That(memory.Ram.SequenceEqual(Fake.Image(game)), game.Name + ": turning every cheat off restores every byte");
+        }
+        for (int i = 0; i < All.Length; i++)
+            for (int j = 0; j < All.Length; j++)
+                Check.Equal(i == j, All[i].Matches(Fake.Image(All[j])), $"{All[i].Name} trainer and {All[j].Name}");
+    }
+
+    public static async Task Ghostbusters()
+    {
+        var game = GhostbustersGame.Definition;
+        GameAction restock = game.Actions[0], rich = game.Actions[1], finale = game.Actions[2];
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+
+        await restock.Run(session, default);
+        Check.That(ram[0x3D] == 3 && ram[0x3E] == 0x99 && ram[0x6A] == 5 && ram[0x6B] == 5 && ram[0x69] == 5 && ram[0x6D] == 8, "restock");
+        await rich.Run(session, default);
+        Check.Equal("999999", Convert.ToHexString(ram, 0x57, 3), "rich");
+
+        ram[GhostbustersGame.SceneAddress] = 0x0F;
+        Check.That((await finale.Run(session, default)).Contains("first") && ram[0x5B] == 0, "finale refused in the shop");
+        ram[GhostbustersGame.SceneAddress] = 0x12;
+        session.SetPatch(game.Patch("energy"), true);
+        Check.That((await finale.Run(session, default)).Contains("Turn off") && ram[0x5B] == 0, "finale refused while energy can't rise");
+        session.SetPatch(game.Patch("energy"), false);
+        session.Freeze(game.Field("pk"), 10);
+        Check.That((await finale.Run(session, default)).Contains("Unfreeze") && ram[0x5B] == 0, "finale refused while energy is frozen");
+        session.Unfreeze(game.Field("pk"));
+        await finale.Run(session, default);
+        Check.That(ram[0x5B] == 0x99 && ram[0x5A] == 0x90 && ram[0x57] == 0x99, "finale raises energy and leaves enough money alone");
+        new byte[] { 0x01, 0x00, 0x00 }.CopyTo(ram, 0x51);
+        new byte[] { 0x00, 0x99, 0x00 }.CopyTo(ram, 0x57);
+        Check.That((await finale.Run(session, default)).Contains("raised") && Convert.ToHexString(ram, 0x57, 3) == "010000", "finale tops up the money to the starting balance");
+        ram[GhostbustersGame.SceneAddress] = GhostbustersGame.FinaleScene;
+        Check.That((await finale.Run(session, default)).Contains("already"), "finale isn't started twice");
+        memory.Broken = true;
+        Check.That((await finale.Run(session, default)).Contains("no longer") && (await restock.Run(session, default)).Contains("no longer"), "actions notice that the game has gone");
+    }
+
+    public static async Task RaidOverMoscow()
+    {
+        var game = RaidOverMoscowGame.Definition;
+        var time = game.Field("time");
+        Check.That(time.Clamp(575) == 559 && time.Clamp(957) == 957 && time.Clamp(5000) == 959 && time.Clamp(60) == 59, "time limit has no 75th second");
+
+        var jump = game.Actions[0];
+        var (session, memory) = Fake.Session(game);
+        Check.That((await jump.Run(session, default)).Contains("left them alone") && memory.Writes.Count == 0, "jump refused when the shortcut code isn't there");
+
+        RaidOverMoscowGame.ShortcutCode.CopyTo(memory.Ram, RaidOverMoscowGame.ShortcutAddress);
+        Check.That((await jump.Run(session, default)).Contains("Nothing happened"), "jump reports when the map isn't running");
+        Check.That(Restored(memory), "and puts the code back");
+
+        // A stand-in for the map screen: run the patched LDA/STA as the 6510 would.
+        foreach (var (action, code) in game.Actions.Zip(new byte[] { 0xC0, 0x82, 0x81, 0x88 }))
+        {
+            using var stop = new CancellationTokenSource();
+            byte seen = 0;
+            var machine = Task.Run(async () =>
+            {
+                var ram = memory.Ram;
+                while (!stop.IsCancellationRequested)
+                {
+                    if (ram[0x9EBF] == 0xA9 && ram[0x9EC1] == 0x8D) ram[ram[0x9EC2] | ram[0x9EC3] << 8] = seen = ram[0x9EC0];
+                    await Task.Delay(5);
+                }
+            });
+            string said = await action.Run(session, default);
+            stop.Cancel();
+            await machine;
+            Check.That(said.StartsWith("Going to") && seen == code, $"{action.Name}: {said}");
+            Check.That(Restored(memory), action.Name + " puts the code back");
+        }
+
+        using var cancelled = new CancellationTokenSource(60);
+        try { await jump.Run(session, cancelled.Token); } catch (OperationCanceledException) { }
+        Check.That(Restored(memory), "a cancelled jump puts the code back");
+    }
+
+    private static bool Restored(ArrayMemory memory) =>
+        memory.Ram.AsSpan(RaidOverMoscowGame.ShortcutAddress, 5).SequenceEqual(RaidOverMoscowGame.ShortcutCode) && memory.Ram[RaidOverMoscowGame.MarkerAddress] == 0;
+
+    public static async Task Phantoms()
+    {
+        var game = PhantomsGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+
+        // A little world: every map cell is block 1 (empty) except one cell of block 2 (solid).
+        for (int row = 0; row < 128; row++)
+        {
+            int at = 0xE000 + row * 64;
+            (ram[0x42FC + row], ram[0x437C + row]) = ((byte)at, (byte)(at >> 8));
+            ram.AsSpan(at, 64).Fill(1);
+        }
+        (ram[0x43FC + 1], ram[0x44FC + 1], ram[0x43FC + 2], ram[0x44FC + 2]) = (0x00, 0xB8, 0x80, 0xB8);
+        ram.AsSpan(0xB880, 80).Fill(0x33);
+        ram[0xE000 + 10 * 64 + 5] = 2;
+        for (int i = 0; i < AsteroidMap.ItemCount; i++)
+        {
+            (ram[0x6489 + i], ram[0x64F3 + i]) = ((byte)(i % 50 + 1), (byte)(i % 10));
+            (ram[0x6631 + i], ram[0x669B + i]) = ((byte)(i + 4), (byte)(i % 8));
+            ram[0x67D9 + i] = 1;
+            (ram[0x6843 + i], ram[0x68AD + i]) = ((byte)i, 0xB9);
+            ram[0xB900 + i] = 0x61;
+            ram[0x6917 + i] = (byte)i;
+        }
+        new byte[] { 4, 29, 7, 30 }.CopyTo(ram, 0xAA);
+        ram[0x8C] = 36;
+        Teleporter.OriginalHook.CopyTo(ram, Teleporter.HookAddress);
+
+        var characters = AsteroidMap.ReadCharacters(ram);
+        Check.Equal(640 * 1024, characters.Length, "map size");
+        Check.That(characters[80 * 640 + 50] == 0x33 && characters[87 * 640 + 59] == 0x33 && characters[88 * 640 + 59] == 0 && characters[87 * 640 + 60] == 0 && characters[80 * 640 + 49] == 0, "a block lands on its own cells and no others");
+        Check.Equal(80, characters.Count(c => c != 0), "and only once");
+        Check.Equal(new MapPoint(294 + 20, 247 + 8), AsteroidMap.ReadPlayer(ram), "player position");
+        ram[0xAA] = 12;
+        Check.Equal(null, AsteroidMap.ReadPlayer(ram), "no player between games");
+        ram[0xAA] = 4;
+
+        Check.That(AsteroidMap.HasRoom(characters, new(200, 200)), "room in the open");
+        Check.That(!AsteroidMap.HasRoom(characters, new(61, 84)) && AsteroidMap.HasRoom(characters, new(62, 84)) && !AsteroidMap.HasRoom(characters, new(48, 84)) && AsteroidMap.HasRoom(characters, new(47, 84)), "no room within two characters of rock");
+        Check.That(!AsteroidMap.HasRoom(characters, new(1, 200)) && !AsteroidMap.HasRoom(characters, new(200, 1023)), "no room off the map");
+
+        var items = AsteroidMap.ReadItems(ram);
+        Check.That(items.Count(i => i.Kind == AsteroidItemKind.Uranium) == 36 && items.Count(i => i.Kind == AsteroidItemKind.Fuel) == 20
+            && items.Count(i => i.Kind == AsteroidItemKind.Energy) == 30 && items.Count(i => i.Kind == AsteroidItemKind.Oxygen) == 20, "objects of each kind");
+        Check.Equal(new MapPoint(1 * 10 + 20, 4 * 8 + 9), new MapPoint(items[0].X, items[0].Y), "object position");
+
+        // Teleporting: the routine must be whole before the hook, and the request must come last.
+        Check.Equal(46, Teleporter.Routine.Length, "the routine fills its gap exactly");
+        Check.Equal((byte)(Teleporter.Routine.Length - 3 - 5), Teleporter.Routine[4], "its first branch reaches the final jump");
+        memory.Writes.Clear();
+        Check.That((await Teleporter.GoTo(session, new(300, 300)))?.Contains("didn't respond") == true, "a game that isn't running is reported");
+        var order = memory.Writes.Select(w => w.Address).ToList();
+        Check.That(order.IndexOf(Teleporter.RoutineAddress) < order.IndexOf(Teleporter.HookAddress) && order.IndexOf(Teleporter.HookAddress) < order.IndexOf(Teleporter.DestinationAddress), "routine, then hook, then destination");
+        Check.Equal(0, ram[Teleporter.RequestAddress], "an unanswered request is withdrawn");
+        Check.Equal("9C7E", Convert.ToHexString(ram, Teleporter.HookAddress + 1, 2), "the hook points at the routine");
+
+        using (var stop = new CancellationTokenSource())
+        {
+            var machine = Task.Run(async () =>
+            {
+                while (!stop.IsCancellationRequested)
+                {
+                    if (ram[0x3F6] != 0) { ram.AsSpan(0x3F0, 4).CopyTo(ram.AsSpan(0xAA)); ram[0x3F6] = 0; }
+                    await Task.Delay(5);
+                }
+            });
+            memory.Writes.Clear();
+            Check.Equal(null, await Teleporter.GoTo(session, new(317, 305)), "teleport to a point");
+            Check.Equal(new MapPoint(317, 305), AsteroidMap.ReadPlayer(ram), "and the player is there");
+            Check.That(memory.Writes.All(w => w.Address is Teleporter.DestinationAddress or Teleporter.RequestAddress), "the routine is only installed once");
+            Check.Equal(null, await Teleporter.GoToItem(session, 8), "teleport to an object");
+            Check.Equal(new MapPoint(9 * 10 + 8 + 2, 12 * 8 + 0), AsteroidMap.ReadCorner(ram), "in the middle of its pick-up range");
+            await Teleporter.GoToItem(session, 5);
+            Check.Equal(new MapPoint(6 * 10 + 5 + 2, 9 * 8 + 5 + 1), AsteroidMap.ReadCorner(ram), "or at its own landing place");
+            Check.Equal(null, await Teleporter.GoToExit(session), "teleport to the exit");
+            Check.Equal(new MapPoint(535, 872), AsteroidMap.ReadCorner(ram), "onto the middle of the pad");
+            Check.That((await Teleporter.GoTo(session, new(5, 300)))?.Contains("edge") == true, "not off the edge");
+
+            string said = await game.Actions[1].Run(session, default);
+            Check.That(said.StartsWith("Sent you"), "next uranium: " + said);
+            said = await game.Actions[3].Run(session, default);
+            Check.That(said.Contains("won't work until you find the other 36"), "exit too early: " + said);
+            said = await game.Actions[2].Run(session, default);
+            Check.That(said.Contains("36 pieces") && ram[0x8C] == 0 && ram.AsSpan(0x67D9, 36).IndexOfAnyExcept((byte)0) < 0 && ram[0x67D9 + 36] == 1, "collect all: " + said);
+            Check.That(ram.AsSpan(0xB900, 36).IndexOfAnyExcept((byte)0) < 0 && ram[0xB900 + 36] == 0x61 && ram.AsSpan(0x6F0, 36).IndexOfAnyExcept((byte)0x97) < 0, "tiles erased and panel filled");
+            Check.That((await game.Actions[2].Run(session, default)).Contains("none left") && (await game.Actions[1].Run(session, default)).Contains("all the uranium"), "nothing left to collect");
+            Check.That((await game.Actions[3].Run(session, default)).Contains("Well done"), "exit with everything");
+            stop.Cancel();
+            await machine;
+        }
+
+        var (other, different) = Fake.Session(game);
+        different.Ram[Teleporter.RoutineAddress + 3] = 0x77;
+        different.Writes.Clear();
+        Check.That(Teleporter.Install(other)?.Contains("left alone") == true && different.Writes.Count == 0, "won't overwrite code in the gap");
+        different.Ram[Teleporter.RoutineAddress + 3] = 0;
+        different.Ram[Teleporter.HookAddress] = 0x4C;
+        Check.That(Teleporter.Install(other)?.Contains("different main loop") == true && different.Writes.Count == 0, "won't hook an unfamiliar main loop");
+    }
+}

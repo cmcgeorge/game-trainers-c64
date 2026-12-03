@@ -1,0 +1,123 @@
+<#
+.SYNOPSIS
+    Builds and starts a C64 game trainer, and optionally VICE with the game.
+
+.EXAMPLE
+    .\Run.ps1
+    Shows a menu of trainers, then builds and starts the one you choose.
+
+.EXAMPLE
+    .\Run.ps1 -Trainer Ghostbusters -Play -Numpad
+    Starts the trainer, and VICE with the Ghostbusters disk and the number pad as the joystick.
+
+.EXAMPLE
+    .\Run.ps1 -Test
+    Builds everything and runs the checks. No emulator is needed.
+#>
+[CmdletBinding()]
+param(
+    # Name or number from the menu. The start of the name is enough.
+    [string]$Trainer,
+    # Also start VICE with the game's disk.
+    [switch]$Play,
+    # With -Play: use the number pad as the joystick (8, 2, 4, 6 to move, 0 to fire), in the port the game uses.
+    [switch]$Numpad,
+    # With -Play: a disk image to use instead of the one in .game.
+    [string]$Disk,
+    [ValidateSet('Debug', 'Release')][string]$Configuration = 'Release',
+    # Delete bin and obj folders first.
+    [switch]$Clean,
+    # Start the trainer that is already built.
+    [switch]$NoBuild,
+    # Build, but don't start anything.
+    [switch]$NoRun,
+    # Run the checks instead of a trainer.
+    [switch]$Test,
+    # Make a self-contained single-file program in the publish folder.
+    [switch]$Publish,
+    # List the trainers and stop.
+    [switch]$List
+)
+
+$ErrorActionPreference = 'Stop'
+$root = $PSScriptRoot
+$solution = Join-Path $root 'GameTrainersC64.sln'
+
+$trainers = @(
+    [pscustomobject]@{ Name = 'Ghostbusters';              Project = 'GhostbustersTrainer';          Port = 1; Disk = 'Ghostbusters.d64' }
+    [pscustomobject]@{ Name = 'Phantoms of the Asteroid';  Project = 'PhantomsOfTheAsteroidTrainer'; Port = 2; Disk = 'phantoms.d64' }
+    [pscustomobject]@{ Name = 'Raid Over Moscow';          Project = 'RaidOverMoscowTrainer';        Port = 2; Disk = 'Raid Over Moscow [REM].d64' }
+)
+
+function Show-Menu {
+    for ($i = 0; $i -lt $trainers.Count; $i++) { Write-Host ('{0,3}  {1}' -f ($i + 1), $trainers[$i].Name) }
+}
+
+function Select-Trainer([string]$Choice) {
+    $number = 0
+    if ([int]::TryParse($Choice, [ref]$number) -and $number -ge 1 -and $number -le $trainers.Count) { return $trainers[$number - 1] }
+    $found = @($trainers | Where-Object { $Choice -and ($_.Name.StartsWith($Choice, 'OrdinalIgnoreCase') -or $_.Project.StartsWith($Choice, 'OrdinalIgnoreCase')) })
+    if ($found.Count -eq 1) { return $found[0] }
+    throw "There is no trainer called '$Choice'. Use .\Run.ps1 -List to see them."
+}
+
+function Invoke-DotNet {
+    & dotnet @args
+    if ($LASTEXITCODE -ne 0) { throw "dotnet $($args[0]) failed." }
+}
+
+function Find-Vice {
+    $onPath = Get-Command x64sc -ErrorAction SilentlyContinue
+    if ($onPath) { return $onPath.Source }
+    $folders = @((Join-Path $root '.tools'), (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'), 'C:\Tools') | Where-Object { Test-Path -LiteralPath $_ }
+    foreach ($folder in $folders) {
+        $exe = Get-ChildItem -LiteralPath $folder -Recurse -Depth 5 -Filter x64sc.exe -File -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($exe) { return $exe.FullName }
+    }
+    throw 'VICE was not found. Install it with: winget install --id VICE-Team.VICE.GTK3 --exact'
+}
+
+function Start-Game($Selected) {
+    $image = if ($Disk) { $Disk } else { Join-Path $root ".game\$($Selected.Disk)" }
+    if (-not (Test-Path -LiteralPath $image)) { throw "The disk image was not found: $image`nPut it there, or name one with -Disk." }
+    $arguments = @()
+    if ($Numpad) { $arguments += if ($Selected.Port -eq 1) { '-joydev1', '1', '-joydev2', '0' } else { '-joydev1', '0', '-joydev2', '1' } }
+    $arguments += '-autostart', ('"{0}"' -f (Resolve-Path -LiteralPath $image).ProviderPath)
+    Start-Process -FilePath (Find-Vice) -ArgumentList $arguments
+}
+
+if ($List) { Show-Menu; return }
+
+if ($Clean) {
+    Get-ChildItem -LiteralPath (Join-Path $root 'src'), (Join-Path $root 'test') -Recurse -Directory -Include bin, obj |
+        Where-Object { Test-Path -LiteralPath $_.FullName } |
+        Remove-Item -Recurse -Force -Confirm:$false
+}
+
+if ($Test) {
+    if (-not $NoBuild) { Invoke-DotNet build $solution -c $Configuration -v quiet --nologo }
+    & dotnet run --project (Join-Path $root 'test\FormatCheck') -c $Configuration --no-build
+    exit $LASTEXITCODE
+}
+
+if (-not $Trainer) {
+    Show-Menu
+    $Trainer = Read-Host 'Which trainer'
+}
+$selected = Select-Trainer $Trainer
+$project = Join-Path $root "src\$($selected.Project)\$($selected.Project).csproj"
+
+if ($Publish) {
+    $output = Join-Path $root "publish\$($selected.Project)"
+    Invoke-DotNet publish $project -c Release -r win-x64 --self-contained '-p:PublishSingleFile=true' '-p:IncludeNativeLibrariesForSelfExtract=true' -o $output -v quiet --nologo
+    Write-Host "Published to $output"
+    return
+}
+
+if (-not $NoBuild) { Invoke-DotNet build $project -c $Configuration -v quiet --nologo }
+if ($NoRun) { return }
+
+$exe = Join-Path $root "src\$($selected.Project)\bin\$Configuration\net8.0-windows\$($selected.Project).exe"
+if (-not (Test-Path -LiteralPath $exe)) { throw "$($selected.Name) has not been built. Run this again without -NoBuild." }
+if ($Play) { Start-Game $selected }
+Start-Process -FilePath $exe

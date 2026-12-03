@@ -1,0 +1,144 @@
+<Window x:Class="C64Trainers.Wpf.TrainerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="860" Height="660" MinWidth="700" MinHeight="460"
+        FontFamily="Segoe UI" FontSize="13.5" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary Source="/C64Trainers.Wpf;component/Theme.xaml" />
+    </Window.Resources>
+    <DockPanel Background="{StaticResource Page}" TextElement.Foreground="{StaticResource Ink}">
+        <Border DockPanel.Dock="Top" Background="{StaticResource C64Blue}" Padding="18,12">
+            <DockPanel>
+                <TextBlock x:Name="PortText" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{StaticResource C64Light}" />
+                <StackPanel>
+                    <TextBlock Text="{Binding Game.Name}" FontSize="21" FontWeight="SemiBold" Foreground="White" />
+                    <TextBlock Text="{Binding Game.Origin}" Foreground="{StaticResource C64Light}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" Padding="18,8">
+            <DockPanel>
+                <Ellipse Width="10" Height="10" Margin="0,0,9,0" VerticalAlignment="Center">
+                    <Ellipse.Style>
+                        <Style TargetType="Ellipse">
+                            <Setter Property="Fill" Value="#D9822B" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAttached}" Value="True">
+                                    <Setter Property="Fill" Value="#4CAF6D" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Ellipse.Style>
+                </Ellipse>
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AutomationId="status" />
+            </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Panel}" Padding="18,9" MinHeight="38">
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" AutomationProperties.AutomationId="message" AutomationProperties.LiveSetting="Polite" />
+        </Border>
+        <TabControl x:Name="Tabs" Margin="12">
+            <TabItem Header="Cheats">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4">
+                    <Grid Margin="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="22" />
+                            <ColumnDefinition Width="2*" />
+                        </Grid.ColumnDefinitions>
+                        <ItemsControl ItemsSource="{Binding Patches}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsOn}" Margin="0,0,0,13"
+                                              AutomationProperties.AutomationId="{Binding Id}" AutomationProperties.Name="{Binding Name}">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Note}" Margin="10,0,0,0" Foreground="#E9B072" />
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding Help}" TextWrapping="Wrap" Foreground="{StaticResource Soft}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Grid.Column="2">
+                            <ItemsControl ItemsSource="{Binding Actions}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding Name}" Command="{Binding Command}" ToolTip="{Binding Help}" Margin="0,0,0,8" Padding="10,8"
+                                                AutomationProperties.AutomationId="{Binding Id}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <StackPanel Margin="0,10,0,0" Visibility="{Binding HasFlags, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{Binding FlagGroup.Name}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding FlagGroup.Help}" TextWrapping="Wrap" Foreground="{StaticResource Soft}" Margin="0,0,0,8" />
+                                <ItemsControl ItemsSource="{Binding Flags}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" Margin="0,0,0,6"
+                                                      IsEnabled="{Binding DataContext.IsAttached, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                      AutomationProperties.AutomationId="{Binding Id}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Values">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4">
+                    <StackPanel Margin="8" Grid.IsSharedSizeScope="True">
+                        <TextBlock Foreground="{StaticResource Soft}" TextWrapping="Wrap" Margin="0,0,0,12"
+                                   Text="Type a new value and press Set. Freeze holds the value you typed, or the current one if the box is empty." />
+                        <ItemsControl ItemsSource="{Binding Fields}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,8" MinHeight="30" ToolTip="{Binding Help}" Background="Transparent">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="*" MaxWidth="340" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="0,0,18,0" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Current}" VerticalAlignment="Center" FontFamily="Consolas" FontSize="16"
+                                                   AutomationProperties.AutomationId="{Binding Id}" />
+                                        <DockPanel Grid.Column="2" Visibility="{Binding IsEditable, Converter={StaticResource Visible}}">
+                                            <CheckBox DockPanel.Dock="Right" Content="Freeze" IsChecked="{Binding IsFrozen}" VerticalAlignment="Center"
+                                                      Margin="12,0,0,0" AutomationProperties.AutomationId="{Binding FreezeId}" />
+                                            <Button DockPanel.Dock="Right" Content="Max" Command="{Binding MaxCommand}" Padding="10,5" Margin="6,0,0,0"
+                                                    AutomationProperties.AutomationId="{Binding MaxId}" />
+                                            <Button DockPanel.Dock="Right" Content="Set" Command="{Binding SetCommand}" Padding="12,5" Margin="6,0,0,0"
+                                                    AutomationProperties.AutomationId="{Binding SetId}" />
+                                            <TextBox Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="{Binding Name}" AutomationProperties.AutomationId="{Binding InputId}">
+                                                <TextBox.InputBindings>
+                                                    <KeyBinding Key="Enter" Command="{Binding SetCommand}" />
+                                                </TextBox.InputBindings>
+                                            </TextBox>
+                                        </DockPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="HelpTab" Header="Help">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4">
+                    <ItemsControl ItemsSource="{Binding Game.Tips}" Focusable="False" Margin="8">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,9">
+                                    <TextBlock Text="•" Margin="0,0,9,0" Foreground="{StaticResource C64Light}" />
+                                    <TextBlock Text="{Binding Mode=OneTime}" TextWrapping="Wrap" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

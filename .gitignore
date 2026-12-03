@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+*.user
+
+# Dot-folders: emulator, copyrighted disk images, memory dumps, local notes. Never commit these.
+.*/
+
+# Disk, tape and cartridge images, in case one is dropped elsewhere
+*.d64
+*.g64
+*.t64
+*.tap
+*.crt
+*.prg
+*.vsf
+publish/
+
+/*./
+COMMIT_MSG.md

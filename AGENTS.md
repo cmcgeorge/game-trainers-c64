@@ -1,0 +1,51 @@
+# Repository guidelines
+
+C#/WPF live-memory trainers for Commodore 64 games under VICE. Windows only, x64, `net8.0-windows`. This repository shares no code with the DOS trainers in `GameTrainers`.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/C64Trainers.Core/Memory` | `ViceProcess` (process access), `RamLocator` (finds the C64's 64 KB), `IC64Memory`, `ArrayMemory` (tests) |
+| `src/C64Trainers.Core/Games` | `GameDefinition` and its parts, `ValueCodec`, `TrainerSession` (the engine) |
+| `src/C64Trainers.Wpf` | The one window every trainer uses, its view models and theme |
+| `src/<Game>Trainer` | `Game/` holds everything known about the game; `Program.cs` opens the window |
+| `test/FormatCheck` | Headless checks |
+| `docs` | One reverse-engineering document per game |
+
+Dot-folders are git-ignored and must stay that way: `.game` (copyrighted disk images), `.data` (memory dumps, which contain game code), `.tools` (a portable VICE), `.docs` (scratch notes).
+
+## How it works
+
+**Finding the C64.** VICE keeps the C64's RAM in one 64 KB array in `x64sc.exe`'s static data. Inside it every byte is at its C64 address, so finding one known piece of code gives the address of everything. `RamLocator` searches module data first, then the heap, and accepts a place only if *all* of the game's signatures line up. Two complete matches are an error, not a choice. VICE's binary monitor is not used: it would need a command-line option, and it pauses emulation for every command.
+
+**Writing.** `TrainerSession` re-reads memory and re-checks the signatures immediately before every write, because the player can reset the machine or load something else at any moment. Keep it that way: never write through `IC64Memory` directly.
+
+**Patches.** A patch site replaces known bytes with known bytes of the same length, and anything unfamiliar is left alone. Sites are re-applied on every poll. The state shown comes from memory, so where a crack's own trainer changes the same instruction, use the same replacement bytes and the two will agree.
+
+**Numbers.** C64 games seldom store plain integers. `ValueCodec` covers the forms met so far: packed decimal in either byte order, one digit per byte, bytes and words.
+
+## Adding a game
+
+1. Start VICE with `-binarymonitor -binarymonitoraddress ip4://127.0.0.1:6502` and take a full RAM dump (bank `ram`) while the game is being played. Disk files are nearly always compressed.
+2. Look for the code that draws the status display. It names the variables it prints. Text with placeholders is the quickest way in.
+3. Confirm every variable by writing to it and reading the game's own screen. Confirm every patch against a control run from the same snapshot, with the same input and no patch. A patch that "works" without a control run has not been tested.
+4. Choose at least three signatures of 12 bytes or more: code the trainer never changes, present in every stage and every version you support.
+5. Add the project to the solution, to `Run.ps1` and to `GameChecks.All`, and write its document in `docs`.
+
+Driving VICE from a script:
+
+- The monitor's keyboard command feeds the KERNAL's buffer. These games read the keyboard hardware directly, so post `WM_KEYDOWN`/`WM_KEYUP` to the VICE window instead.
+- The monitor's joystick command had no effect in VICE 3.10. Use the number pad as the joystick (`JoyDevice1`/`JoyDevice2` = 1) and post keys.
+- The `WarpMode` resource no longer exists. `Speed` works (percent).
+- Restoring a snapshot can open a sound error dialog, which blocks input until it is closed.
+
+## Build and test
+
+`.\Run.ps1 -Test` builds everything and runs `FormatCheck`, which exits 0 or 1. It needs no emulator. With the dumps in `.data` it also checks the definitions against real game memory; without them those checks are skipped with a note. It builds the real windows and lays out every tab, so it catches binding errors.
+
+It does not prove that a cheat works. After changing an address or a patch, test it in the running game.
+
+## Style
+
+Match the surrounding code: file-scoped namespaces, `sealed` classes, XML comments on public members, constants for addresses, warnings as errors. Comments say why. Messages shown to the player say what happened and what to do next, in plain words.

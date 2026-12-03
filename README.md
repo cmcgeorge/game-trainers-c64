@@ -1,0 +1,67 @@
+# C64 game trainers
+
+Windows trainers for Commodore 64 games running in the [VICE](https://vice-emu.sourceforge.io/) emulator. Start a game in VICE, start its trainer, and the trainer connects by itself. VICE needs no special settings, and the disk images are never changed.
+
+| Game | Trainer highlights |
+|---|---|
+| **Ghostbusters** (Activision, 1984) | Never miss a ghost, safe to cross the streams, nothing runs out, all equipment, jump to the finale and walk past the Marshmallow Man |
+| **Phantoms of the Asteroid** (Mastertronic, 1985) | Unlimited fuel, oxygen and energy, harmless energy beams, a live map of the whole asteroid, click to teleport |
+| **Raid Over Moscow** (Access Software, 1984) | Unlimited aircraft, men and discs, stopped countdown, no hangar crashes, jump to any stage |
+
+Every trainer also lets you change and freeze values such as score, money and time.
+
+## Getting started
+
+You need Windows, the .NET 8 SDK or later, and VICE:
+
+```powershell
+winget install --id VICE-Team.VICE.GTK3 --exact
+```
+
+Then, in this folder:
+
+```powershell
+.\Run.ps1                                        # choose a trainer from a menu
+.\Run.ps1 -Trainer Ghostbusters -Play -Numpad    # start the game too
+```
+
+`-Play` starts VICE with the game's disk image from the `.game` folder, or the one you give with `-Disk`. `-Numpad` makes the number pad the joystick for that session, in the port the game uses: 8, 2, 4 and 6 to move, 0 to fire. Leave it out if you have already set up a joystick in VICE.
+
+Disks load at the speed of a real C64. To hurry one along, turn on warp mode in VICE (Alt+W) and turn it off when the game appears.
+
+Other options: `-Test` runs the checks, `-Publish` makes a program you can copy to another PC, and `Get-Help .\Run.ps1 -Full` lists the rest.
+
+## Using a trainer
+
+- **Cheats** has switches that change the program, and one-click buttons. The switches show what is really in memory, so if your copy of the game has a cheat menu of its own, cheats you chose there show as on. You can turn those off too.
+- **Values** shows live numbers. Type a new one and press Set. Freeze holds it.
+- **Map** (Phantoms only) shows the asteroid, you, and everything left to collect. Click an open part of the cave to go there.
+- **Help** explains the controls and what each game expects of you.
+
+If you reset the C64 or load something else, the trainer stops writing at once. Load the game again and it reconnects, with your switches and frozen values back in place. To undo a cheat, switch it off before closing the trainer: closing it leaves the game as it is.
+
+## Which versions work
+
+The trainers were written for, and tested with, these disk images:
+
+| Game | Image | SHA-256 starts |
+|---|---|---|
+| Ghostbusters | `Ghostbusters.d64` | `7e3bfc52` |
+| Phantoms of the Asteroid | `phantoms.d64` (Nostalgia) | `53628d0d` |
+| Raid Over Moscow | `Raid Over Moscow [REM].d64` | `0902428e` |
+| Raid Over Moscow | `Raid Over Moscow [The Radiating Rader].d64` | `d9e0d05d` |
+
+Other releases may well work, because the trainers look for the game's code rather than for a file. If a trainer doesn't recognise a version it stays on "Waiting", and if it meets unfamiliar code it leaves that code alone.
+
+## Troubleshooting
+
+- **It stays on "Waiting for … to finish loading".** Wait for the game's own title screen. A crack intro or loading picture isn't the game yet.
+- **The joystick does nothing.** Check the port in the trainer's title bar. Ghostbusters uses port 1, the other two use port 2.
+- **Raid Over Moscow goes back to its title screen.** It does that after a minute without input.
+- **"Windows won't let the trainer into VICE".** VICE is running as administrator. Run it normally, or run the trainer as administrator as well.
+- **VICE says an Action Replay cartridge "is not a valid CRT file".** Many old `.crt` files give a header length of 32 bytes instead of 64, and current VICE refuses them. Changing the byte at offset `0x13` from `20` to `40` fixes it.
+
+## More
+
+- [docs/Ghostbusters.md](docs/Ghostbusters.md), [docs/PhantomsOfTheAsteroid.md](docs/PhantomsOfTheAsteroid.md) and [docs/RaidOverMoscow.md](docs/RaidOverMoscow.md) explain how each game works inside and how that was established.
+- [AGENTS.md](AGENTS.md) explains the code and how to add a game.
