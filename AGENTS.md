@@ -12,6 +12,7 @@ C#/WPF live-memory trainers for Commodore 64 games under VICE. Windows only, x64
 | `src/<Game>Trainer` | `Game/` holds everything known about the game; `Program.cs` opens the window |
 | `test/FormatCheck` | Headless checks |
 | `docs` | One reverse-engineering document per game |
+| `scripts` | Python helpers for VICE binary monitor access, 6502 disassembly, live-memory reading, automated trainer verification, and gameplay recording |
 
 Dot-folders are git-ignored and must stay that way: `.game` (copyrighted disk images), `.data` (memory dumps, which contain game code), `.tools` (a portable VICE), `.docs` (scratch notes).
 
@@ -27,9 +28,9 @@ Dot-folders are git-ignored and must stay that way: `.game` (copyrighted disk im
 
 ## Adding a game
 
-1. Start VICE with `-binarymonitor -binarymonitoraddress ip4://127.0.0.1:6502` and take a full RAM dump (bank `ram`) while the game is being played. Disk files are nearly always compressed.
-2. Look for the code that draws the status display. It names the variables it prints. Text with placeholders is the quickest way in.
-3. Confirm every variable by writing to it and reading the game's own screen. Confirm every patch against a control run from the same snapshot, with the same input and no patch. A patch that "works" without a control run has not been tested.
+1. Start VICE with `-binarymonitor -binarymonitoraddress ip4://127.0.0.1:6502` and take a full RAM dump (`python .\scripts\vice_mon.py dump .data\<game>_play.bin`) while the game is being played. Disk files are nearly always compressed.
+2. Look for the code that draws the status display (`python .\scripts\dis6502.py .data\<game>_play.bin <addr> <count>`). It names the variables it prints. Text with placeholders is the quickest way in.
+3. Confirm every variable by writing to it and reading the game's own screen. Confirm every patch against a control run from the same snapshot, with the same input and no patch (`.\scripts\live_test.py`). A patch that "works" without a control run has not been tested.
 4. Choose at least three signatures of 12 bytes or more: code the trainer never changes, present in every stage and every version you support.
 5. Add the project to the solution, to `Run.ps1` and to `GameChecks.All`, and write its document in `docs`.
 
