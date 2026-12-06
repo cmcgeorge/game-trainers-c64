@@ -88,7 +88,7 @@ public sealed record GameAction(string Name, string Help, Func<TrainerSession, C
 public sealed record GameDefinition(
     string Name,
     string Origin,
-    int JoystickPort,
+    int? JoystickPort,
     IReadOnlyList<MemorySignature> Signatures,
     IReadOnlyList<GameField> Fields,
     IReadOnlyList<GamePatch> Patches,

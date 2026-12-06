@@ -8,5 +8,8 @@
     <ProjectReference Include="..\..\src\GhostbustersTrainer\GhostbustersTrainer.csproj" />
     <ProjectReference Include="..\..\src\PhantomsOfTheAsteroidTrainer\PhantomsOfTheAsteroidTrainer.csproj" />
     <ProjectReference Include="..\..\src\RaidOverMoscowTrainer\RaidOverMoscowTrainer.csproj" />
+    <ProjectReference Include="..\..\src\KungFuMasterTrainer\KungFuMasterTrainer.csproj" />
+    <ProjectReference Include="..\..\src\MasterOfMagicTrainer\MasterOfMagicTrainer.csproj" />
+    <ProjectReference Include="..\..\src\BardsTaleTrainer\BardsTaleTrainer.csproj" />
   </ItemGroup>
 </Project>

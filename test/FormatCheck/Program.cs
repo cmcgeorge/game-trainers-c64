@@ -1,10 +1,13 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using BardsTaleTrainer.Game;
 using C64Trainers.Core.Games;
 using C64Trainers.Core.Memory;
 using C64Trainers.Wpf;
 using GhostbustersTrainer.Game;
+using KungFuMasterTrainer.Game;
+using MasterOfMagicTrainer.Game;
 using PhantomsOfTheAsteroidTrainer;
 using PhantomsOfTheAsteroidTrainer.Game;
 using RaidOverMoscowTrainer.Game;
@@ -25,6 +28,9 @@ internal static class Program
         Group("Ghostbusters", () => Task.Run(GameChecks.Ghostbusters).GetAwaiter().GetResult());
         Group("Raid Over Moscow", () => Task.Run(GameChecks.RaidOverMoscow).GetAwaiter().GetResult());
         Group("Phantoms of the Asteroid", () => Task.Run(GameChecks.Phantoms).GetAwaiter().GetResult());
+        Group("Kung-Fu Master", () => Task.Run(GameChecks.KungFuMaster).GetAwaiter().GetResult());
+        Group("Master of Magic", () => Task.Run(GameChecks.MasterOfMagic).GetAwaiter().GetResult());
+        Group("The Bard's Tale", () => Task.Run(GameChecks.BardsTale).GetAwaiter().GetResult());
         Group("Windows", Windows);
         Group("Memory dumps", Dumps);
         Console.WriteLine($"{Check.Passed} passed, {Check.Failed} failed");
@@ -111,6 +117,12 @@ internal static class Program
             ("ph_play.bin", PhantomsGame.Definition, new[] { ("fuel", 90L), ("uranium", 36) }),
             ("rr_map.bin", RaidOverMoscowGame.Definition, new[] { ("score", 0L), ("aircraft", 9), ("time", 657) }),
             ("rt_title.bin", RaidOverMoscowGame.Definition, Array.Empty<(string, long)>()),
+            ("kfm_title.bin", KungFuMasterGame.Definition, Array.Empty<(string, long)>()),
+            ("kfm_play.bin", KungFuMasterGame.Definition, new[] { ("energy", 15L), ("lives", 2), ("floor", 1) }),
+            ("mom_title.bin", MasterOfMagicGame.Definition, Array.Empty<(string, long)>()),
+            ("mom_play.bin", MasterOfMagicGame.Definition, new[] { ("body", 30L), ("mind", 30), ("attack", 18), ("defense", 40), ("dexterity", 25), ("capacity", 1), ("x", 123), ("y", 148) }),
+            ("bt_title.bin", BardsTaleGame.Definition, Array.Empty<(string, long)>()),
+            ("bt_play.bin", BardsTaleGame.Definition, new[] { ("s1_hp", 7L), ("s1_sp", 0), ("s1_gold", 187), ("s2_hp", 14), ("s6_xp", 1_503_295), ("east", 15), ("north", 24) }),
         })
         {
             string path = folder is null ? file : Path.Combine(folder, file);

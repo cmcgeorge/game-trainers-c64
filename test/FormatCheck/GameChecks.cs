@@ -1,15 +1,26 @@
+using BardsTaleTrainer.Game;
 using C64Trainers.Core.Games;
 using C64Trainers.Core.Memory;
 using GhostbustersTrainer.Game;
+using KungFuMasterTrainer.Game;
+using MasterOfMagicTrainer.Game;
 using PhantomsOfTheAsteroidTrainer.Game;
 using RaidOverMoscowTrainer.Game;
 
 namespace FormatCheck;
 
-/// <summary>The three game definitions and the features particular to each.</summary>
+/// <summary>The six game definitions and the features particular to each.</summary>
 internal static class GameChecks
 {
-    public static readonly GameDefinition[] All = { GhostbustersGame.Definition, PhantomsGame.Definition, RaidOverMoscowGame.Definition };
+    public static readonly GameDefinition[] All =
+    {
+        GhostbustersGame.Definition,
+        PhantomsGame.Definition,
+        RaidOverMoscowGame.Definition,
+        KungFuMasterGame.Definition,
+        MasterOfMagicGame.Definition,
+        BardsTaleGame.Definition,
+    };
 
     /// <summary>Rules every definition must obey.</summary>
     public static void Definitions()
@@ -17,7 +28,7 @@ internal static class GameChecks
         foreach (var game in All)
         {
             Check.That(game.Signatures.Count >= 3 && game.Signatures.All(s => s.Bytes.Length >= 12), game.Name + ": enough signatures, each long enough");
-            Check.That(game.JoystickPort is 1 or 2, game.Name + ": joystick port");
+            Check.That(game.JoystickPort is null or 1 or 2, game.Name + ": joystick port");
             Check.Equal(game.Fields.Count, game.Fields.Select(f => f.Key).Distinct().Count(), game.Name + ": field keys are unique");
             Check.Equal(game.Patches.Count, game.Patches.Select(p => p.Key).Distinct().Count(), game.Name + ": patch keys are unique");
 
@@ -230,5 +241,92 @@ internal static class GameChecks
         different.Ram[Teleporter.RoutineAddress + 3] = 0;
         different.Ram[Teleporter.HookAddress] = 0x4C;
         Check.That(Teleporter.Install(other)?.Contains("different main loop") == true && different.Writes.Count == 0, "won't hook an unfamiliar main loop");
+    }
+
+    public static async Task KungFuMaster()
+    {
+        var game = KungFuMasterGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+
+        string refill = await game.Actions[0].Run(session, default);
+        Check.That(refill.Contains("36") && ram[0x0545] == 36 && ram[0x052B] == 0x00 && ram[0x052C] == 0x20, "refill energy and clock");
+
+        ram[KungFuMasterGame.BossSlotAddress] = 0xFF;
+        Check.That((await game.Actions[1].Run(session, default)).Contains("No floor boss"), "no boss yet");
+        ram[KungFuMasterGame.BossSlotAddress] = 3;
+        ram[KungFuMasterGame.EntityEnergyBase + 3] = 16;
+        string boss = await game.Actions[1].Run(session, default);
+        Check.That(boss.Contains("Boss") && ram[KungFuMasterGame.EntityEnergyBase + 3] == 1, "weaken boss");
+
+        string f5 = await game.Actions[6].Run(session, default);
+        Check.That(f5.Contains("Floor set to 5") && ram[0x0542] == 5 && ram[0x0543] == 5, "select floor 5");
+
+        memory.Broken = true;
+        Check.That((await game.Actions[0].Run(session, default)).Contains("no longer"), "notices game stopped");
+    }
+
+    public static async Task MasterOfMagic()
+    {
+        var game = MasterOfMagicGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+
+        await game.Actions[0].Run(session, default);
+        Check.That(ram[0x4EC5] == 30 && ram[0x4E85] == 30 && ram[0x4F46] == 30 && ram[0x4F05] == 30, "refill body and mind");
+
+        await game.Actions[1].Run(session, default);
+        Check.That(ram[0x4D89] == 200 && ram[0x4DC7] == 200 && ram[0x4E05] == 200 && ram[0x4ADA] == 15, "empower hero");
+
+        ram[MasterOfMagicGame.AmuletXAddress] = 31;
+        ram[MasterOfMagicGame.AmuletYAddress] = 150;
+        await game.Actions[2].Run(session, default);
+        Check.That(ram[MasterOfMagicGame.AmuletXAddress] == 0 && ram[MasterOfMagicGame.AmuletYAddress] == 0, "claim amulet");
+
+        await game.Actions[3].Run(session, default);
+        Check.That(ram[0x3F70] == 31 && ram[0x3FB0] == 150, "teleport to amulet chamber");
+
+        await game.Actions[4].Run(session, default);
+        Check.That(ram[0x3F70] == 123 && ram[0x3FB0] == 148, "teleport to cavern entrance");
+
+        memory.Broken = true;
+        Check.That((await game.Actions[0].Run(session, default)).Contains("no longer"), "notices game stopped");
+    }
+
+    public static async Task BardsTale()
+    {
+        var game = BardsTaleGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+
+        Check.That((await game.Actions[0].Run(session, default)).Contains("No party"), "no party loaded yet");
+
+        // Populate two active slots at $CB80 and $CC00
+        int s1 = BardsTaleGame.PartySlot1Base;
+        int s2 = BardsTaleGame.PartySlot1Base + BardsTaleGame.SlotStride;
+        ram[s1] = 0xC8;
+        ram[s1 + 0x30] = 0x00; ram[s1 + 0x31] = 50;
+        ram[s1 + 0x32] = 0x00; ram[s1 + 0x33] = 10;
+        ram[s1 + 0x34] = 0x00; ram[s1 + 0x35] = 40;
+        ram[s1 + 0x36] = 0x00; ram[s1 + 0x37] = 5;
+        ram[s1 + 0x3E] = 3;
+        ram[s2] = 0xC5;
+        ram[s2 + 0x30] = 0x01; ram[s2 + 0x31] = 0x00;
+
+        string heal = await game.Actions[0].Run(session, default);
+        Check.That(heal.Contains("2 party") && ram[s1 + 0x3E] == 0 && ram[s1 + 0x33] == 50 && ram[s1 + 0x37] == 40 && ram[s2 + 0x32] == 1, "heal and cure party");
+
+        await game.Actions[1].Run(session, default);
+        Check.That(ram[s1 + 0x30] == 0x27 && ram[s1 + 0x31] == 0x0F && ram[s1 + 0x32] == 0x27 && ram[s1 + 0x33] == 0x0F && ram[s1 + 0x36] == 0x27 && ram[s1 + 0x37] == 0x0F, "9999 hits and sppt");
+
+        await game.Actions[2].Run(session, default);
+        Check.Equal(1_000_000L, game.Field("s1_gold").Read(ram), "1,000,000 gold");
+        Check.Equal(1_000_000L, game.Field("s1_xp").Read(ram), "1,000,000 xp");
+
+        await game.Actions[3].Run(session, default);
+        Check.That(ram[s1 + 0x10] == 0x94 && ram[s1 + 0x11] == 0xA5 && ram[s1 + 0x12] == 0x29 && ram[s1 + 0x13] == 0x40 && ram[s1 + 0x40] == 7 && ram[s1 + 0x43] == 7, "stats 18 and spell schools 7");
+
+        memory.Broken = true;
+        Check.That((await game.Actions[0].Run(session, default)).Contains("no longer"), "notices game stopped");
     }
 }

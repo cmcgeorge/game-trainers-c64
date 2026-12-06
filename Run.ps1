@@ -47,6 +47,9 @@ $trainers = @(
     [pscustomobject]@{ Name = 'Ghostbusters';              Project = 'GhostbustersTrainer';          Port = 1; Disk = 'Ghostbusters.d64' }
     [pscustomobject]@{ Name = 'Phantoms of the Asteroid';  Project = 'PhantomsOfTheAsteroidTrainer'; Port = 2; Disk = 'phantoms.d64' }
     [pscustomobject]@{ Name = 'Raid Over Moscow';          Project = 'RaidOverMoscowTrainer';        Port = 2; Disk = 'Raid Over Moscow [REM].d64' }
+    [pscustomobject]@{ Name = 'Kung-Fu Master';            Project = 'KungFuMasterTrainer';          Port = 2; Disk = 'KUFU!FAC.D64' }
+    [pscustomobject]@{ Name = 'Master of Magic';           Project = 'MasterOfMagicTrainer';         Port = 2; Disk = 'Masmagic.d64' }
+    [pscustomobject]@{ Name = "The Bard's Tale";           Project = 'BardsTaleTrainer';             Port = 0; Disk = 'bt-2.d64' }
 )
 
 function Show-Menu {
@@ -81,7 +84,7 @@ function Start-Game($Selected) {
     $image = if ($Disk) { $Disk } else { Join-Path $root ".game\$($Selected.Disk)" }
     if (-not (Test-Path -LiteralPath $image)) { throw "The disk image was not found: $image`nPut it there, or name one with -Disk." }
     $arguments = @()
-    if ($Numpad) { $arguments += if ($Selected.Port -eq 1) { '-joydev1', '1', '-joydev2', '0' } else { '-joydev1', '0', '-joydev2', '1' } }
+    if ($Numpad -and $Selected.Port -in 1, 2) { $arguments += if ($Selected.Port -eq 1) { '-joydev1', '1', '-joydev2', '0' } else { '-joydev1', '0', '-joydev2', '1' } }
     $arguments += '-autostart', ('"{0}"' -f (Resolve-Path -LiteralPath $image).ProviderPath)
     Start-Process -FilePath (Find-Vice) -ArgumentList $arguments
 }

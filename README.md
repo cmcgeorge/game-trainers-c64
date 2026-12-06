@@ -7,6 +7,9 @@ Windows trainers for Commodore 64 games running in the [VICE](https://vice-emu.s
 | **Ghostbusters** (Activision, 1984) | Never miss a ghost, safe to cross the streams, nothing runs out, all equipment, jump to the finale and walk past the Marshmallow Man |
 | **Phantoms of the Asteroid** (Mastertronic, 1985) | Unlimited fuel, oxygen and energy, harmless energy beams, a live map of the whole asteroid, click to teleport |
 | **Raid Over Moscow** (Access Software, 1984) | Unlimited aircraft, men and discs, stopped countdown, no hangar crashes, jump to any stage |
+| **Kung-Fu Master** (Data East / US Gold, 1985) | Unlimited lives and energy, frozen stage clock, one-hit kills for enemies and bosses, jump to any floor |
+| **Master of Magic** (Mastertronic, 1985) | Unlimited body and mind, one-hit kills, frozen clock, empower stats, claim the Amulet of Immortality or teleport to it |
+| **The Bard's Tale** (Interplay / Electronic Arts, 1985) | Party invulnerability, unlimited spell points, free shopping, one-hit kills, heal and cure, 9,999 hits/mana, 1,000,000 gold/XP and max stats/spells |
 
 Every trainer also lets you change and freeze values such as score, money and time.
 
@@ -50,18 +53,21 @@ The trainers were written for, and tested with, these disk images:
 | Phantoms of the Asteroid | `phantoms.d64` (Nostalgia) | `53628d0d` |
 | Raid Over Moscow | `Raid Over Moscow [REM].d64` | `0902428e` |
 | Raid Over Moscow | `Raid Over Moscow [The Radiating Rader].d64` | `d9e0d05d` |
+| Kung-Fu Master | `KUFU!FAC.D64` (FAC Systems) | `dacf2f9f` |
+| Master of Magic | `Masmagic.d64` (Remember `+2`) | `a0c870c5` |
+| The Bard's Tale | `bt-2.d64` (Character/City) and `bt-1.d64` (Dungeon) | `145f6a4b`, `a9340f46` |
 
 Other releases may well work, because the trainers look for the game's code rather than for a file. If a trainer doesn't recognise a version it stays on "Waiting", and if it meets unfamiliar code it leaves that code alone.
 
 ## Troubleshooting
 
 - **It stays on "Waiting for … to finish loading".** Wait for the game's own title screen. A crack intro or loading picture isn't the game yet.
-- **The joystick does nothing.** Check the port in the trainer's title bar. Ghostbusters uses port 1, the other two use port 2.
+- **The joystick does nothing.** Check the port in the trainer's title bar. Ghostbusters uses port 1, The Bard's Tale uses the keyboard, and the others use port 2.
 - **Raid Over Moscow goes back to its title screen.** It does that after a minute without input.
 - **"Windows won't let the trainer into VICE".** VICE is running as administrator. Run it normally, or run the trainer as administrator as well.
 - **VICE says an Action Replay cartridge "is not a valid CRT file".** Many old `.crt` files give a header length of 32 bytes instead of 64, and current VICE refuses them. Changing the byte at offset `0x13` from `20` to `40` fixes it.
 
 ## More
 
-- [docs/Ghostbusters.md](docs/Ghostbusters.md), [docs/PhantomsOfTheAsteroid.md](docs/PhantomsOfTheAsteroid.md) and [docs/RaidOverMoscow.md](docs/RaidOverMoscow.md) explain how each game works inside and how that was established.
+- [docs/Ghostbusters.md](docs/Ghostbusters.md), [docs/PhantomsOfTheAsteroid.md](docs/PhantomsOfTheAsteroid.md), [docs/RaidOverMoscow.md](docs/RaidOverMoscow.md), [docs/KungFuMaster.md](docs/KungFuMaster.md), [docs/MasterOfMagic.md](docs/MasterOfMagic.md) and [docs/BardsTale.md](docs/BardsTale.md) explain how each game works inside and how that was established.
 - [AGENTS.md](AGENTS.md) explains the code and how to add a game.

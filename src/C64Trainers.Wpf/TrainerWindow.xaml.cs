@@ -20,7 +20,7 @@ public partial class TrainerWindow : Window
         ViewModel = new TrainerViewModel(game);
         DataContext = ViewModel;
         Title = $"{game.Name} trainer";
-        PortText.Text = $"Joystick port {game.JoystickPort}";
+        PortText.Text = game.JoystickPort is { } port ? $"Joystick port {port}" : "Keyboard";
         if (extraTab is { } tab)
             Tabs.Items.Insert(Tabs.Items.IndexOf(HelpTab), new TabItem { Header = tab.Header, Content = tab.Build(ViewModel) });
 
