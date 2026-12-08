@@ -11,5 +11,9 @@
     <ProjectReference Include="..\..\src\KungFuMasterTrainer\KungFuMasterTrainer.csproj" />
     <ProjectReference Include="..\..\src\MasterOfMagicTrainer\MasterOfMagicTrainer.csproj" />
     <ProjectReference Include="..\..\src\BardsTaleTrainer\BardsTaleTrainer.csproj" />
+    <ProjectReference Include="..\..\src\KaneTrainer\KaneTrainer.csproj" />
+    <ProjectReference Include="..\..\src\KaratekaTrainer\KaratekaTrainer.csproj" />
+    <ProjectReference Include="..\..\src\MovieMonsterTrainer\MovieMonsterTrainer.csproj" />
+    <ProjectReference Include="..\..\src\TransformersTrainer\TransformersTrainer.csproj" />
   </ItemGroup>
 </Project>

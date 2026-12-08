@@ -40,6 +40,10 @@ Driving VICE from a script:
 - The monitor's joystick command had no effect in VICE 3.10. Use the number pad as the joystick (`JoyDevice1`/`JoyDevice2` = 1) and post keys.
 - The `WarpMode` resource no longer exists. `Speed` works (percent).
 - Restoring a snapshot can open a sound error dialog, which blocks input until it is closed.
+- Store checkpoints (monitor command `0x12`) find the code that changes a variable fastest. A hit arrives as a checkpoint event (type `0x11`, request id `0xFFFFFFFF`) followed by a stop event; every other command also produces a stop event, so don't treat any stop as a hit. A checkpoint on something redrawn every frame never goes quiet, so give the wait a time limit.
+- Save and restore snapshots with commands `0x41` and `0x42` to repeat a control run from the same moment. Command `0x84` returns the screen as 8-bit palette indexes, which is enough to see where the game is.
+- Some loaders don't survive warp mode: Kane hangs at `READY.` if it is autostarted with `-autostart-warp`.
+- A crack's own cheat menu is a free map. Answer every question both ways, play to the same point, and compare memory: the bytes that differ in code are the crack's patches.
 
 ## Build and test
 

@@ -2,14 +2,18 @@ using BardsTaleTrainer.Game;
 using C64Trainers.Core.Games;
 using C64Trainers.Core.Memory;
 using GhostbustersTrainer.Game;
+using KaneTrainer.Game;
+using KaratekaTrainer.Game;
 using KungFuMasterTrainer.Game;
 using MasterOfMagicTrainer.Game;
+using MovieMonsterTrainer.Game;
 using PhantomsOfTheAsteroidTrainer.Game;
 using RaidOverMoscowTrainer.Game;
+using TransformersTrainer.Game;
 
 namespace FormatCheck;
 
-/// <summary>The six game definitions and the features particular to each.</summary>
+/// <summary>Every game definition and the features particular to each.</summary>
 internal static class GameChecks
 {
     public static readonly GameDefinition[] All =
@@ -20,6 +24,10 @@ internal static class GameChecks
         KungFuMasterGame.Definition,
         MasterOfMagicGame.Definition,
         BardsTaleGame.Definition,
+        KaneGame.Definition,
+        KaratekaGame.Definition,
+        MovieMonsterGame.Definition,
+        TransformersGame.Definition,
     };
 
     /// <summary>Rules every definition must obey.</summary>
@@ -328,5 +336,107 @@ internal static class GameChecks
 
         memory.Broken = true;
         Check.That((await game.Actions[0].Run(session, default)).Contains("no longer"), "notices game stopped");
+    }
+
+    public static async Task Kane()
+    {
+        var game = KaneGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction nine = game.Actions[0], refill = game.Actions[1], lastBadGuy = game.Actions[2], finishRide = game.Actions[3];
+
+        Check.That((await nine.Run(session, default)).Contains("nine") && ram[0x8FAC] == 9, "nine lives");
+        KaneGame.BirdLabel.CopyTo(ram, KaneGame.PanelLabelAddress);
+        ram[KaneGame.SceneAddress] = KaneGame.PlainsScene;
+        Check.That((await nine.Run(session, default)).Contains("resets"), "nine lives warns that the bird hunt resets them");
+        Check.That((await refill.Run(session, default)).Contains("ten") && ram[0x8FB0] == 0x10, "refill arrows, in packed decimal");
+
+        Check.That((await lastBadGuy.Run(session, default)).Contains("only works") && ram[KaneGame.KilledAddress] == 0, "last bad guy refused outside the gunfight");
+        ram[KaneGame.SceneAddress] = KaneGame.GunfightScene;
+        KaneGame.GunfightLabel.CopyTo(ram, KaneGame.PanelLabelAddress);
+        Check.That((await lastBadGuy.Run(session, default)).Contains("one bad guy") && ram[KaneGame.KilledAddress] == 0x11 && ram[KaneGame.LeftAddress] == 1, "last bad guy");
+
+        Check.That((await finishRide.Run(session, default)).Contains("only works") && ram[KaneGame.RiddenAddress + 1] == 0, "finish refused outside the ride");
+        ram[KaneGame.SceneAddress] = KaneGame.PlainsScene;
+        Check.That((await finishRide.Run(session, default)).Contains("only works"), "finish refused in the bird hunt");
+        KaneGame.RideLabel.CopyTo(ram, KaneGame.RideLabelAddress);
+        Check.That((await finishRide.Run(session, default)).Contains("3.99") && ram[KaneGame.RiddenAddress] == 0x99 && ram[KaneGame.RiddenAddress + 1] == 0x03, "finish the ride");
+
+        var clock = game.Field("clock");
+        Check.That(clock.Clamp(175) == 159 && clock.Clamp(140) == 140 && clock.Clamp(1000) == 959, "ride clock has no 75th second");
+
+        memory.Broken = true;
+        Check.That((await nine.Run(session, default)).Contains("no longer") && (await lastBadGuy.Run(session, default)).Contains("no longer"), "notices game stopped");
+    }
+
+    public static async Task Karateka()
+    {
+        var game = KaratekaGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction refill = game.Actions[0], full = game.Actions[1], weaken = game.Actions[2];
+
+        Check.That((await refill.Run(session, default)).Contains("No fight") && ram[0xB6] == 0, "refill refused between fights");
+        Check.That((await weaken.Run(session, default)).Contains("no one") && memory.Writes.Count == 0, "weaken refused with no opponent");
+
+        (ram[0xB0], ram[0xB6], ram[0xB1], ram[0xB7], ram[KaratekaGame.OpponentAliveAddress]) = (10, 3, 18, 18, 1);
+        Check.That((await refill.Run(session, default)).Contains("10") && ram[0xB6] == 10, "refill to the current maximum");
+        Check.That((await weaken.Run(session, default)).Contains("one arrow") && ram[0xB7] == 1, "weaken leaves one arrow");
+        await full.Run(session, default);
+        Check.That(ram[0xB0] == 14 && ram[0xB6] == 14, "full strength raises the maximum to 14");
+        (ram[0xB0], ram[0xB6]) = (23, 5);
+        await full.Run(session, default);
+        Check.That(ram[0xB0] == 23 && ram[0xB6] == 23, "full strength never lowers a bigger maximum");
+
+        Check.That(game.Fields.All(f => f.Minimum >= 1), "no energy can be set to 0, where blows stop landing");
+
+        memory.Broken = true;
+        Check.That((await refill.Run(session, default)).Contains("no longer") && (await weaken.Run(session, default)).Contains("no longer"), "notices game stopped");
+    }
+
+    public static async Task MovieMonster()
+    {
+        var game = MovieMonsterGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction endurance = game.Actions[0], recharge = game.Actions[1], objective = game.Actions[2];
+
+        await endurance.Run(session, default);
+        Check.That(ram[0xB6] == 0xFF && ram[0xB7] == 0xFF, "full endurance");
+        await recharge.Run(session, default);
+        Check.That(ram[0x709E] == 100 && ram[0x709F] == 100 && ram[0x70A0] == 100, "recharge special actions");
+
+        (ram[MovieMonsterGame.ObjectiveAddress], ram[0xB8]) = (MovieMonsterGame.Lunch, 200);
+        Check.That((await objective.Run(session, default)).StartsWith("Lunch: done") && ram[MovieMonsterGame.ObjectiveMetAddress] == 0xFF && ram[0xB8] == 0, "lunch eaten");
+        Check.That((await objective.Run(session, default)).Contains("already"), "objective not met twice");
+        (ram[MovieMonsterGame.ObjectiveAddress], ram[MovieMonsterGame.ObjectiveMetAddress], ram[0xB8]) = (3, 0, 0);
+        Check.That((await objective.Run(session, default)).StartsWith("Destroy landmark: done") && ram[MovieMonsterGame.ObjectiveMetAddress] == 0xFF, "landmark counted as destroyed");
+
+        memory.Broken = true;
+        Check.That((await objective.Run(session, default)).Contains("no longer") && (await endurance.Run(session, default)).Contains("no longer"), "notices game stopped");
+    }
+
+    public static async Task Transformers()
+    {
+        var game = TransformersGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction repair = game.Actions[0], clock = game.Actions[1];
+
+        ram[TransformersGame.RobotAddress] = 6;
+        Check.That((await repair.Run(session, default)).Contains("No Autobot") && ram[0x8EF7] == 0, "repair refused with no Autobot in play");
+        ram[TransformersGame.RobotAddress] = 4;
+        (ram[TransformersGame.ShieldsMaxTable + 4], ram[TransformersGame.FirepowerMaxTable + 4], ram[TransformersGame.StrengthMaxTable + 4]) = (127, 102, 127);
+        (ram[0x8EF7], ram[0x8EF1], ram[0x8EF4], ram[0x8EF5]) = (3, 1, 2, 0x80);
+        string said = await repair.Run(session, default);
+        Check.That(said.Contains("127") && ram[0x8EF7] == 127 && ram[0x8EF1] == 102 && ram[0x8EF4] == 127 && ram[0x8EF5] == 0, "repair to the Autobot's own maximum: " + said);
+
+        new byte[] { 0x29, 0x41 }.CopyTo(ram, 0xC8A6);
+        await clock.Run(session, default);
+        Check.That(ram[0xC8A6] == 0 && ram[0xC8A7] == 0, "clock back to 0:00");
+        Check.That(game.Field("clock").Clamp(1275) == 1259, "clock has no 75th second");
+
+        memory.Broken = true;
+        Check.That((await repair.Run(session, default)).Contains("no longer"), "notices game stopped");
     }
 }

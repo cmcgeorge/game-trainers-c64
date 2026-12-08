@@ -6,11 +6,15 @@ using C64Trainers.Core.Games;
 using C64Trainers.Core.Memory;
 using C64Trainers.Wpf;
 using GhostbustersTrainer.Game;
+using KaneTrainer.Game;
+using KaratekaTrainer.Game;
 using KungFuMasterTrainer.Game;
 using MasterOfMagicTrainer.Game;
+using MovieMonsterTrainer.Game;
 using PhantomsOfTheAsteroidTrainer;
 using PhantomsOfTheAsteroidTrainer.Game;
 using RaidOverMoscowTrainer.Game;
+using TransformersTrainer.Game;
 
 namespace FormatCheck;
 
@@ -31,6 +35,10 @@ internal static class Program
         Group("Kung-Fu Master", () => Task.Run(GameChecks.KungFuMaster).GetAwaiter().GetResult());
         Group("Master of Magic", () => Task.Run(GameChecks.MasterOfMagic).GetAwaiter().GetResult());
         Group("The Bard's Tale", () => Task.Run(GameChecks.BardsTale).GetAwaiter().GetResult());
+        Group("Kane", () => Task.Run(GameChecks.Kane).GetAwaiter().GetResult());
+        Group("Karateka", () => Task.Run(GameChecks.Karateka).GetAwaiter().GetResult());
+        Group("The Movie Monster Game", () => Task.Run(GameChecks.MovieMonster).GetAwaiter().GetResult());
+        Group("Transformers", () => Task.Run(GameChecks.Transformers).GetAwaiter().GetResult());
         Group("Windows", Windows);
         Group("Memory dumps", Dumps);
         Console.WriteLine($"{Check.Passed} passed, {Check.Failed} failed");
@@ -110,19 +118,36 @@ internal static class Program
         for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null && folder is null; d = d.Parent)
             if (Directory.Exists(Path.Combine(d.FullName, ".data"))) folder = Path.Combine(d.FullName, ".data");
 
-        foreach (var (file, game, values) in new (string, GameDefinition, (string, long)[])[]
+        var none = Array.Empty<(string, PatchState)>();
+        foreach (var (file, game, values, states) in new (string, GameDefinition, (string, long)[], (string, PatchState)[])[]
         {
-            ("gb_title.bin", GhostbustersGame.Definition, Array.Empty<(string, long)>()),
-            ("gb_map.bin", GhostbustersGame.Definition, new[] { ("money", 975_799L), ("start", 10_000), ("men", 3), ("backpack", 99), ("empty", 2), ("owned", 2) }),
-            ("ph_play.bin", PhantomsGame.Definition, new[] { ("fuel", 90L), ("uranium", 36) }),
-            ("rr_map.bin", RaidOverMoscowGame.Definition, new[] { ("score", 0L), ("aircraft", 9), ("time", 657) }),
-            ("rt_title.bin", RaidOverMoscowGame.Definition, Array.Empty<(string, long)>()),
-            ("kfm_title.bin", KungFuMasterGame.Definition, Array.Empty<(string, long)>()),
-            ("kfm_play.bin", KungFuMasterGame.Definition, new[] { ("energy", 15L), ("lives", 2), ("floor", 1) }),
-            ("mom_title.bin", MasterOfMagicGame.Definition, Array.Empty<(string, long)>()),
-            ("mom_play.bin", MasterOfMagicGame.Definition, new[] { ("body", 30L), ("mind", 30), ("attack", 18), ("defense", 40), ("dexterity", 25), ("capacity", 1), ("x", 123), ("y", 148) }),
-            ("bt_title.bin", BardsTaleGame.Definition, Array.Empty<(string, long)>()),
-            ("bt_play.bin", BardsTaleGame.Definition, new[] { ("s1_hp", 7L), ("s1_sp", 0), ("s1_gold", 187), ("s2_hp", 14), ("s6_xp", 1_503_295), ("east", 15), ("north", 24) }),
+            ("gb_title.bin", GhostbustersGame.Definition, Array.Empty<(string, long)>(), none),
+            ("gb_map.bin", GhostbustersGame.Definition, new[] { ("money", 975_799L), ("start", 10_000), ("men", 3), ("backpack", 99), ("empty", 2), ("owned", 2) }, none),
+            ("ph_play.bin", PhantomsGame.Definition, new[] { ("fuel", 90L), ("uranium", 36) }, none),
+            ("rr_map.bin", RaidOverMoscowGame.Definition, new[] { ("score", 0L), ("aircraft", 9), ("time", 657) }, none),
+            ("rt_title.bin", RaidOverMoscowGame.Definition, Array.Empty<(string, long)>(), none),
+            ("kfm_title.bin", KungFuMasterGame.Definition, Array.Empty<(string, long)>(), none),
+            ("kfm_play.bin", KungFuMasterGame.Definition, new[] { ("energy", 15L), ("lives", 2), ("floor", 1) }, none),
+            ("mom_title.bin", MasterOfMagicGame.Definition, Array.Empty<(string, long)>(), none),
+            ("mom_play.bin", MasterOfMagicGame.Definition, new[] { ("body", 30L), ("mind", 30), ("attack", 18), ("defense", 40), ("dexterity", 25), ("capacity", 1), ("x", 123), ("y", 148) }, none),
+            ("bt_title.bin", BardsTaleGame.Definition, Array.Empty<(string, long)>(), none),
+            ("bt_play.bin", BardsTaleGame.Definition, new[] { ("s1_hp", 7L), ("s1_sp", 0), ("s1_gold", 187), ("s2_hp", 14), ("s6_xp", 1_503_295), ("east", 15), ("north", 24) }, none),
+            ("kane_title.bin", KaneGame.Definition, Array.Empty<(string, long)>(), none),
+            ("kane_birds.bin", KaneGame.Definition, new[] { ("score", 10L), ("lives", 0), ("ammo", 10), ("birds", 0), ("round", 0) }, none),
+            ("kane_ride.bin", KaneGame.Definition, new[] { ("score", 1063L), ("lives", 3), ("birds", 9), ("clock", 140) }, none),
+            ("kane_town.bin", KaneGame.Definition, new[] { ("score", 3290L), ("lives", 3), ("ammo", 6) }, none),
+            ("kane_train.bin", KaneGame.Definition, new[] { ("score", 3391L), ("lives", 2) }, none),
+            ("kara_title.bin", KaratekaGame.Definition, Array.Empty<(string, long)>(), new[] { ("gate", PatchState.Unknown) }),
+            ("kara_start.bin", KaratekaGame.Definition, new[] { ("energy", 14L), ("max", 14), ("foe", 14), ("foemax", 14) }, new[] { ("gate", PatchState.Unknown) }),
+            ("kara_palace.bin", KaratekaGame.Definition, new[] { ("energy", 11L), ("max", 11), ("foe", 17), ("foemax", 17) }, none),
+            ("kara_start_yyy.bin", KaratekaGame.Definition, new[] { ("energy", 14L) }, new[] { ("energy", PatchState.On), ("recover", PatchState.On), ("gate", PatchState.Unknown) }),
+            ("mm_play.bin", MovieMonsterGame.Definition, new[] { ("score", 200L), ("endurance", 87), ("hunger", 0), ("scream", 100), ("weapon", 100), ("atomize", 100) }, none),
+            ("mm_play2.bin", MovieMonsterGame.Definition, new[] { ("score", 50L), ("endurance", 203) }, none),
+            ("mm_lunch.bin", MovieMonsterGame.Definition, new[] { ("score", 0L), ("endurance", 255), ("hunger", 255) }, none),
+            ("mm_play_yy.bin", MovieMonsterGame.Definition, new[] { ("score", 100L) }, new[] { ("endurance", PatchState.Partial), ("actions", PatchState.On) }),
+            ("tf_title.bin", TransformersGame.Definition, new[] { ("score", 0L) }, none),
+            ("tf_play.bin", TransformersGame.Definition, new[] { ("score", 0L), ("shields", 37), ("firepower", 64), ("strength", 64), ("clock", 120) }, none),
+            ("tf_over.bin", TransformersGame.Definition, new[] { ("clock", 0L) }, none),
         })
         {
             string path = folder is null ? file : Path.Combine(folder, file);
@@ -130,7 +155,12 @@ internal static class Program
             var ram = File.ReadAllBytes(path);
             Check.That(game.Matches(ram), file + " is recognised");
             Check.Equal(1, GameChecks.All.Count(g => g.Matches(ram)), file + " is recognised by one trainer only");
-            foreach (var patch in game.Patches) Check.Equal(PatchState.Off, patch.GetState(ram), $"{file}: original code for '{patch.Name}'");
+            // A patch whose code belongs to another part of the game is unknown here; a cracked copy's own cheats show as on.
+            foreach (var patch in game.Patches)
+            {
+                var expected = states.Where(x => x.Item1 == patch.Key).Select(x => x.Item2).DefaultIfEmpty(PatchState.Off).First();
+                Check.Equal(expected, patch.GetState(ram), $"{file}: state of '{patch.Name}'");
+            }
             foreach (var (key, value) in values) Check.Equal(value, game.Field(key).Read(ram), $"{file}: {key}");
             if (game == RaidOverMoscowGame.Definition)
                 Check.That(ram.AsSpan(RaidOverMoscowGame.ShortcutAddress, 5).SequenceEqual(RaidOverMoscowGame.ShortcutCode) && ram[RaidOverMoscowGame.MarkerAddress] == 0, file + ": stage shortcuts");
