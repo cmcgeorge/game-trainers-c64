@@ -1,11 +1,15 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 using BardsTaleTrainer.Game;
 using C64Trainers.Core.Games;
 using C64Trainers.Core.Memory;
 using C64Trainers.Wpf;
 using GhostbustersTrainer.Game;
+using JetSetWillyTrainer;
+using JetSetWillyTrainer.Game;
 using KaneTrainer.Game;
 using KaratekaTrainer.Game;
 using KungFuMasterTrainer.Game;
@@ -39,6 +43,7 @@ internal static class Program
         Group("Karateka", () => Task.Run(GameChecks.Karateka).GetAwaiter().GetResult());
         Group("The Movie Monster Game", () => Task.Run(GameChecks.MovieMonster).GetAwaiter().GetResult());
         Group("Transformers", () => Task.Run(GameChecks.Transformers).GetAwaiter().GetResult());
+        Group("Jet Set Willy", () => Task.Run(GameChecks.JetSetWilly).GetAwaiter().GetResult());
         Group("Windows", Windows);
         Group("Memory dumps", Dumps);
         Console.WriteLine($"{Check.Passed} passed, {Check.Failed} failed");
@@ -59,10 +64,11 @@ internal static class Program
     {
         foreach (var game in GameChecks.All)
         {
-            var window = game == PhantomsGame.Definition ? new TrainerWindow(game, ("Map", vm => new MapView(vm))) : new TrainerWindow(game);
+            var extra = ExtraTab(game);
+            var window = extra is { } tab ? new TrainerWindow(game, tab) : new TrainerWindow(game);
             var trainer = window.ViewModel;
             var tabs = (TabControl)window.FindName("Tabs");
-            Check.Equal(game == PhantomsGame.Definition ? 4 : 3, tabs.Items.Count, game.Name + ": tabs");
+            Check.Equal(extra is null ? 3 : 4, tabs.Items.Count, game.Name + ": tabs");
 
             var content = (FrameworkElement)window.Content;
             var memory = new ArrayMemory(Fake.Image(game));
@@ -80,6 +86,8 @@ internal static class Program
                 Check.That(content.ActualWidth > 0, $"{game.Name}: lays out {(attached ? "connected" : "waiting")}");
                 Check.Equal(attached, trainer.Actions[0].Command.CanExecute(null), $"{game.Name}: buttons follow the connection");
             }
+
+            if (game == JetSetWillyGame.Definition) RoomsTab(window, memory);
 
             var row = trainer.Fields.First(f => f.IsEditable);
             row.Input = "abc";
@@ -110,6 +118,65 @@ internal static class Program
             trainer.Dispose();
         }
     }
+
+    /// <summary>Jet Set Willy's rooms and items, and the room on screen drawn cell by cell from them.</summary>
+    private static void JetSetWillyDump(string file, byte[] ram)
+    {
+        Check.That(ram.AsSpan(RoomTeleporter.RoutineAddress, RoomTeleporter.OriginalCode.Length).SequenceEqual(RoomTeleporter.OriginalCode), file + ": room for the teleporter");
+        Check.That(Mansion.RoomName(ram, 33) == "The Bathroom" && Mansion.RoomName(ram, 3) == "At the Foot of the Megatree" && Mansion.RoomName(ram, 22) == "To the Kitchens Main Stairway", file + ": room names");
+        var items = Mansion.ReadItems(ram);
+        Check.That(items.Count == Mansion.ItemCount && items.All(i => i.Room < Mansion.RoomCount && i.X < Mansion.Width && i.Y < Mansion.Height), file + ": the item table");
+        Check.That(Enumerable.Range(0, Mansion.RoomCount).All(r => Mansion.LandingSpot(ram, r, new RoomPoint(15, 7)) is not null), file + ": somewhere to stand in every room");
+
+        Check.Equal(file != "jsw_title.bin", JetSetWillyGame.InPlay(ram), file + ": whether a game is under way");
+        if (!JetSetWillyGame.InPlay(ram)) return;
+        int room = ram[JetSetWillyGame.RoomAddress];
+        // The screen is at $7C00, with four columns of border either side of the room. Each character's low five
+        // bits say what the cell is: the four kinds of map cell, then stairs, conveyor and item.
+        var stairs = Mansion.StairCells(ram, room).ToHashSet();
+        var conveyor = Mansion.ConveyorCells(ram, room).ToHashSet();
+        int wrong = 0;
+        for (int y = 0; y < Mansion.Height; y++)
+            for (int x = 0; x < Mansion.Width; x++)
+            {
+                var at = new RoomPoint(x, y);
+                int expected = items.Any(i => i.Room == room && !i.Collected && i.X == x && i.Y == y) ? 6
+                    : conveyor.Contains(at) ? 5 : stairs.Contains(at) ? (room == Mansion.MovingStairsRoom ? 5 : 4) : (int)Mansion.CellAt(ram, room, x, y);
+                if ((ram[0x7C00 + y * 40 + x + 4] & 0x1F) != expected) wrong++;
+            }
+        Check.Equal(0, wrong, $"{file}: {Mansion.RoomName(ram, room)} is drawn as its record describes");
+    }
+
+    /// <summary>Clicks a Go button on Jet Set Willy's Rooms tab and checks that it asks for its own room.</summary>
+    private static void RoomsTab(TrainerWindow window, ArrayMemory memory)
+    {
+        var trainer = window.ViewModel;
+        "  THE WINE  CELLAR  "u8.CopyTo(memory.Ram.AsSpan(Mansion.RecordAddress(48)));
+        trainer.PollAsync().GetAwaiter().GetResult();
+        var view = (RoomsView)((TabItem)((TabControl)window.FindName("Tabs")).Items.Cast<TabItem>().First(t => "Rooms".Equals(t.Header))).Content;
+        var go = FindAll<Button>(view).Single(b => AutomationProperties.GetAutomationId(b) == "room-48-go");
+        Check.That(go.IsEnabled, "Jet Set Willy: Go is available while the game is running");
+        go.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        for (int i = 0; i < 100 && trainer.IsBusy; i++) window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+        // The fake image has no teleporter code, so the trainer refuses; what matters is that it was this room it tried.
+        Check.That(!trainer.IsBusy && trainer.Message.Contains("different code"), "Jet Set Willy: Go asks for its own room: " + trainer.Message);
+    }
+
+    private static IEnumerable<T> FindAll<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T found) yield return found;
+            foreach (var deeper in FindAll<T>(child)) yield return deeper;
+        }
+    }
+
+    /// <summary>The tab a game adds to the window, as its Program does.</summary>
+    private static (string, Func<TrainerViewModel, FrameworkElement>)? ExtraTab(GameDefinition game) =>
+        game == PhantomsGame.Definition ? ("Map", vm => new MapView(vm))
+        : game == JetSetWillyGame.Definition ? ("Rooms", vm => new RoomsView(vm))
+        : null;
 
     /// <summary>Real memory, saved from the games. The dumps contain copyrighted code, so they aren't in the repository.</summary>
     private static void Dumps()
@@ -148,6 +215,10 @@ internal static class Program
             ("tf_title.bin", TransformersGame.Definition, new[] { ("score", 0L) }, none),
             ("tf_play.bin", TransformersGame.Definition, new[] { ("score", 0L), ("shields", 37), ("firepower", 64), ("strength", 64), ("clock", 120) }, none),
             ("tf_over.bin", TransformersGame.Definition, new[] { ("clock", 0L) }, none),
+            ("jsw_title.bin", JetSetWillyGame.Definition, Array.Empty<(string, long)>(), none),
+            ("jsw_play0.bin", JetSetWillyGame.Definition, new[] { ("lives", 8L), ("items", 0), ("clock", 7_00_10) }, none),
+            ("jsw_play1.bin", JetSetWillyGame.Definition, new[] { ("lives", 8L), ("items", 1), ("clock", 7_00_24) }, none),
+            ("jsw_play_yyy.bin", JetSetWillyGame.Definition, new[] { ("lives", 8L), ("items", 0) }, new[] { ("lives", PatchState.On), ("guardians", PatchState.On), ("clock", PatchState.On) }),
         })
         {
             string path = folder is null ? file : Path.Combine(folder, file);
@@ -164,6 +235,7 @@ internal static class Program
             foreach (var (key, value) in values) Check.Equal(value, game.Field(key).Read(ram), $"{file}: {key}");
             if (game == RaidOverMoscowGame.Definition)
                 Check.That(ram.AsSpan(RaidOverMoscowGame.ShortcutAddress, 5).SequenceEqual(RaidOverMoscowGame.ShortcutCode) && ram[RaidOverMoscowGame.MarkerAddress] == 0, file + ": stage shortcuts");
+            if (game == JetSetWillyGame.Definition) JetSetWillyDump(file, ram);
             if (game != PhantomsGame.Definition) continue;
 
             Check.That(ram.AsSpan(Teleporter.RoutineAddress, 46).IndexOfAnyExcept((byte)0) < 0 && ram.AsSpan(Teleporter.HookAddress, 3).SequenceEqual(Teleporter.OriginalHook), file + ": room for the teleporter");

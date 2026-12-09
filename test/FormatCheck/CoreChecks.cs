@@ -15,7 +15,10 @@ internal static class CoreChecks
         Check.Equal("FF", Convert.ToHexString(ValueCodec.Byte.Encode(255)), "byte");
         Check.Equal(null, ValueCodec.BcdHighFirst(1).Decode(new byte[] { 0x3A }), "a hex digit isn't decimal");
         Check.Equal(null, ValueCodec.Digits(2).Decode(new byte[] { 1, 10 }), "ten isn't a digit");
-        foreach (var (name, codec) in new[] { ("BCD high", ValueCodec.BcdHighFirst(3)), ("BCD low", ValueCodec.BcdLowFirst(2)), ("digits", ValueCodec.Digits(4)), ("word", ValueCodec.Word), ("byte", ValueCodec.Byte) })
+        Check.Equal("303730303130", Convert.ToHexString(ValueCodec.CharDigits(6).Encode(70_010)), "one digit per byte, as characters");
+        Check.Equal(null, ValueCodec.CharDigits(2).Decode("1:"u8), "':' isn't a digit character");
+        Check.Equal(null, ValueCodec.CharDigits(2).Decode(new byte[] { 0x31, 0x2F }), "nor is the character before '0'");
+        foreach (var (name, codec) in new[] { ("BCD high", ValueCodec.BcdHighFirst(3)), ("BCD low", ValueCodec.BcdLowFirst(2)), ("digits", ValueCodec.Digits(4)), ("characters", ValueCodec.CharDigits(6)), ("word", ValueCodec.Word), ("byte", ValueCodec.Byte) })
         {
             foreach (long value in new[] { 0, 1, 9, 10, codec.Capacity / 2, codec.Capacity - 1, codec.Capacity })
                 Check.Equal(value, codec.Decode(codec.Encode(value)), $"{name} round-trips {value}");

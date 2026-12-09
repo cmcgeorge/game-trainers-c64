@@ -54,6 +54,7 @@ $trainers = @(
     [pscustomobject]@{ Name = 'Karateka';                  Project = 'KaratekaTrainer';              Port = 2; Disk = 'Karateka.d64' }
     [pscustomobject]@{ Name = 'The Movie Monster Game';    Project = 'MovieMonsterTrainer';          Port = 2; Disk = 'Movie Monster Game.d64' }
     [pscustomobject]@{ Name = 'Transformers';              Project = 'TransformersTrainer';          Port = 2; Disk = 'Transformers.d64' }
+    [pscustomobject]@{ Name = 'Jet Set Willy';             Project = 'JetSetWillyTrainer';           Port = 2; Disk = 'JETSETW1.T64' }
 )
 
 function Show-Menu {

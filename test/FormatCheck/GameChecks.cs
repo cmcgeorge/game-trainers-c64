@@ -2,6 +2,7 @@ using BardsTaleTrainer.Game;
 using C64Trainers.Core.Games;
 using C64Trainers.Core.Memory;
 using GhostbustersTrainer.Game;
+using JetSetWillyTrainer.Game;
 using KaneTrainer.Game;
 using KaratekaTrainer.Game;
 using KungFuMasterTrainer.Game;
@@ -28,6 +29,7 @@ internal static class GameChecks
         KaratekaGame.Definition,
         MovieMonsterGame.Definition,
         TransformersGame.Definition,
+        JetSetWillyGame.Definition,
     };
 
     /// <summary>Rules every definition must obey.</summary>
@@ -438,5 +440,141 @@ internal static class GameChecks
 
         memory.Broken = true;
         Check.That((await repair.Run(session, default)).Contains("no longer"), "notices game stopped");
+    }
+
+    public static async Task JetSetWilly()
+    {
+        var game = JetSetWillyGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction maria = game.Actions[0], rewind = game.Actions[1];
+
+        var clock = game.Field("clock");
+        Check.That(clock.Clamp(7_75_80) == 7_59_59 && clock.Clamp(12_00_00) == 11_59_59 && clock.Clamp(9_30_00) == 9_30_00, "clock has no 60th minute or second, and stops short of 12:00");
+        Check.That(clock.Show(7_00_24) == "7:00:24" && clock.Show(11_59_59) == "11:59:59" && game.Field("items").Show(1234) == 1234.ToString("N0"), "the clock is shown as a time, other values as numbers");
+        Check.That((await rewind.Run(session, default)).Contains("7:00:00") && Convert.ToHexString(ram, 0x37, 6) == "303730303030", "turn back the clock, written as characters");
+
+        ram[JetSetWillyGame.RoomAddress] = 132;
+        Check.That((await maria.Run(session, default)).Contains("Start a game") && ram[JetSetWillyGame.MariaGoneAddress] == 0 && (await rewind.Run(session, default)).Contains("Start a game"), "actions wait for a game to start");
+        ram[JetSetWillyGame.RoomAddress] = 33;
+        Check.That((await maria.Run(session, default)).Contains("open") && ram[JetSetWillyGame.MariaGoneAddress] == 1, "send Maria to bed");
+        Check.That((await maria.Run(session, default)).Contains("already"), "Maria isn't sent twice");
+        (ram[JetSetWillyGame.MariaGoneAddress], ram[JetSetWillyGame.RoomAddress]) = (0, JetSetWillyGame.BedroomRoom);
+        Check.That((await maria.Run(session, default)).Contains("can still kill him"), "warns that Maria stays while Willy is in the bedroom");
+
+        // The teleporter's routine and data must stay clear of everything else the trainer writes or relies on.
+        var routine = Enumerable.Range(RoomTeleporter.RoutineAddress, RoomTeleporter.Routine.Length).ToHashSet();
+        Check.That(!game.Signatures.Any(s => Enumerable.Range(s.Address, s.Bytes.Length).Any(routine.Contains))
+            && !game.Patches.SelectMany(p => p.Sites).Any(s => Enumerable.Range(s.Address, s.Original.Length).Any(routine.Contains))
+            && !game.Fields.Any(f => Enumerable.Range(f.Address, f.Codec.Length).Any(routine.Contains)), "the teleporter overlaps nothing");
+        Check.Equal(RoomTeleporter.OriginalCode.Length, RoomTeleporter.Routine.Length, "the teleporter is as long as the code it replaces");
+
+        // A made-up room 31 (rooms from 30 up are kept from $E000): a floor on row 10, columns 4-12, with a hazard
+        // above it, a stair over one end and a conveyor over the other; and a lone wall on row 14.
+        const int room = 31, bare = 32;
+        int record = Mansion.RecordAddress(room);
+        Check.Equal(0xE100, record, "rooms from 30 up are kept from $E000");
+        Check.Equal(0xB500, Mansion.RecordAddress(5), "rooms below 30 are kept from $B000");
+        "   I'M SURE  I'VE SEEN THIS   "u8.CopyTo(ram.AsSpan(record));
+        void Put(int x, int y, Cell cell)
+        {
+            int at = record + 0x20 + y * 8 + x / 4, shift = 6 - 2 * (x % 4);
+            ram[at] = (byte)(ram[at] & ~(3 << shift) | (int)cell << shift);
+        }
+        for (int x = 4; x <= 12; x++) Put(x, 10, Cell.Floor);
+        Put(8, 9, Cell.Hazard);
+        Put(20, 14, Cell.Wall);
+        Put(21, 14, Cell.Wall);
+        new byte[] { 3, 10, 10, 9, 5, 0x01 }.CopyTo(ram, record + 0xD0);
+        Check.Equal("I'm Sure I've Seen This", Mansion.RoomName(ram, room), "room names in ordinary capitals, with single spaces");
+        Check.Equal(Cell.Hazard, Mansion.CellAt(ram, room, 8, 9), "a cell of the map");
+        var fittings = Mansion.Fittings(ram, room);
+        Check.That(fittings.SetEquals(new RoomPoint[] { new(10, 10), new(11, 10), new(12, 10), new(5, 9) }), "conveyor and stairs cells");
+        ram[record + 0xD3] = 0x80;
+        Check.Equal(3, Mansion.Fittings(ram, room).Count, "a stair row with bit 7 set means no stairs");
+        ram[record + 0xD3] = 9;
+        new byte[] { 12, 6, 0x83 }.CopyTo(ram, Mansion.RecordAddress(bare) + 0xD3);
+        Check.That(Mansion.Fittings(ram, bare).SetEquals(new RoomPoint[] { new(6, 12), new(5, 13), new(4, 14) }), "stairs running down to the left");
+
+        Check.Equal(new Landing(new RoomPoint(6, 8), true), Mansion.LandingSpot(ram, room, new RoomPoint(0, 0)), "the one place on the floor clear of the hazard, the stair and the conveyor");
+        Check.Equal(new Landing(new RoomPoint(20, 12), true), Mansion.LandingSpot(ram, room, new RoomPoint(25, 13)), "the nearest place to stand");
+        Check.Equal(null, Mansion.LandingSpot(ram, bare, new RoomPoint(0, 0)), "nowhere to stand in a room with no floor");
+
+        // A guardian walking along row 12 between columns 18 and 24, starting at column 22: entry 5 of the table.
+        (ram[record + 0xE0], ram[record + 0xE1]) = (5, 1);
+        new byte[] { 0x80, 22, 12, 0x4A, 24, 7, 1, 18 }.CopyTo(ram, Mansion.GuardianTable + 5 * 8);
+        var walker = Mansion.Guardians(ram, room).Single();
+        Check.That(walker == new Guardian(true, new RoomPoint(22, 12), 18, 24), "a guardian from the table");
+        Check.That(walker.Reach(new RoomPoint(20, 12)) == 0 && walker.Reach(new RoomPoint(17, 12)) == 3 && walker.Reach(new RoomPoint(20, 8)) is null && walker.Reach(new RoomPoint(27, 12)) is null, "how far it must walk to reach Willy");
+        Check.Equal(new Landing(new RoomPoint(6, 8), true), Mansion.LandingSpot(ram, room, new RoomPoint(25, 13)), "a place no guardian reaches comes before a nearer one");
+        new byte[] { room, 50, 0, 9 }.CopyTo(ram, Mansion.ArrowTable + 4 * 4);
+        Check.That(Mansion.ArrowRows(ram, room).SequenceEqual(new[] { 9 }), "arrows from the table");
+        Check.Equal(new Landing(new RoomPoint(6, 8), false), Mansion.LandingSpot(ram, room, new RoomPoint(25, 13)), "an arrow is better than a guardian that is already there");
+        ram[Mansion.ArrowTable + 4 * 4] = 0;
+        // A second guardian climbing column 6 from row 2 to row 9: now every place is in reach.
+        (ram[record + 0xE0], ram[record + 0xE1]) = (4, 2);
+        new byte[] { 0x00, 6, 2, 0x7A, 9, 3, 2, 2 }.CopyTo(ram, Mansion.GuardianTable + 4 * 8);
+        Check.Equal(new Landing(new RoomPoint(6, 8), false), Mansion.LandingSpot(ram, room, new RoomPoint(25, 13)), "with every place in reach, the one a guardian takes longest to get to");
+        (ram[record + 0xE0], ram[record + 0xE1]) = (0, 0);
+
+        ram[JetSetWillyGame.MariaGoneAddress] = 0;
+        Check.That(Mansion.Guardians(ram, JetSetWillyGame.BedroomRoom).SequenceEqual(new[] { new Guardian(false, Mansion.Maria, 11, 11) }), "Maria counts as a guardian");
+        ram[JetSetWillyGame.MariaGoneAddress] = 1;
+        Check.Equal(0, Mansion.Guardians(ram, JetSetWillyGame.BedroomRoom).Count, "until she goes to bed");
+
+        Check.Equal(0, Mansion.ReadItems(ram).Count, "no items until the game sets up its table");
+        (ram[Mansion.ItemTablePointer], ram[Mansion.ItemTablePointer + 1]) = (0xC3, 0x22);
+        for (int i = 0; i < Mansion.ItemCount; i++) new byte[] { (byte)(i % 60), 3, 4, (byte)(i % 7 == 0 ? 0xFF : 0) }.CopyTo(ram, 0x22C3 + i * 4);
+        var items = Mansion.ReadItems(ram);
+        Check.That(items.Count == Mansion.ItemCount && items[7] == new MansionItem(7, 7, 3, 4, true) && !items[8].Collected && items[79].Room == 19, "the item table");
+
+        Check.That((await RoomTeleporter.GoTo(session, room, default)).Contains("different code") && ram[RoomTeleporter.RoutineAddress] == 0, "the teleporter leaves unfamiliar code alone");
+        Check.That((await RoomTeleporter.GoTo(session, Mansion.RoomCount, default)).Contains("no such room"), "there are 60 rooms");
+        int writes = memory.Writes.Count;
+        (ram[JetSetWillyGame.RoomAddress], ram[JetSetWillyGame.LivesAddress]) = (132, 0);
+        Check.That((await RoomTeleporter.GoTo(session, room, default)).Contains("Start a game"), "no teleport on the title screen");
+        (ram[JetSetWillyGame.RoomAddress], ram[JetSetWillyGame.LivesAddress]) = (35, 0xFF);
+        Check.That((await RoomTeleporter.GoTo(session, room, default)).Contains("Start a game") && memory.Writes.Count == writes, "nor after the game is over, and nothing is written");
+        ram[JetSetWillyGame.LivesAddress] = 0;
+
+        RoomTeleporter.OriginalCode.CopyTo(ram, RoomTeleporter.RoutineAddress);
+        Check.That((await RoomTeleporter.GoTo(session, bare, default)).Contains("nowhere to stand") && ram[RoomTeleporter.RequestAddress] == 0, "no request when there is nowhere to stand");
+        Check.That(ram.AsSpan(RoomTeleporter.RoutineAddress, RoomTeleporter.Routine.Length).SequenceEqual(RoomTeleporter.Routine), "the routine is installed");
+        var installing = memory.Writes.Where(w => w.Address >= RoomTeleporter.RoutineAddress && w.Address < RoomTeleporter.RequestAddress).ToList();
+        Check.That(installing.Count == 2 && installing[^1].Address == RoomTeleporter.RoutineAddress && installing[^1].Data.Length == 1, "its first byte goes in last");
+
+        // A stand-in for the game's main loop, doing what the routine does with a request.
+        using var stop = new CancellationTokenSource();
+        var machine = Task.Run(async () =>
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                if (ram[RoomTeleporter.RequestAddress] is > 0 and var request)
+                {
+                    (ram[JetSetWillyGame.RoomAddress], ram[Mansion.ColumnAddress], ram[Mansion.HeightAddress]) = ((byte)(request - 1), ram[RoomTeleporter.ColumnAddress], ram[RoomTeleporter.HeightAddress]);
+                    ram[RoomTeleporter.RequestAddress] = 0;
+                }
+                await Task.Delay(5);
+            }
+        });
+        (ram[Mansion.ColumnAddress], ram[Mansion.HeightAddress]) = (0, 0);
+        string went = await RoomTeleporter.GoTo(session, room, default);
+        Check.That(went == "Willy is in I'm Sure I've Seen This." && ram[JetSetWillyGame.RoomAddress] == room && ram[Mansion.ColumnAddress] == 6 && ram[Mansion.HeightAddress] == 64, "go to a room: " + went);
+        (ram[record + 0xE0], ram[record + 0xE1]) = (4, 2);
+        went = await RoomTeleporter.GoTo(session, room, default);
+        Check.That(went.Contains("get moving") && ram[Mansion.ColumnAddress] == 6, "warns when every place is in reach: " + went);
+        session.SetPatch(game.Patch("guardians"), true);
+        went = await RoomTeleporter.GoTo(session, room, default);
+        Check.That(!went.Contains("get moving"), "but not when guardians are harmless");
+        session.SetPatch(game.Patch("guardians"), false);
+        (ram[record + 0xE0], ram[record + 0xE1]) = (0, 0);
+        stop.Cancel();
+        await machine;
+
+        Check.That((await RoomTeleporter.GoTo(session, room, default)).Contains("didn't respond") && ram[RoomTeleporter.RequestAddress] == 0, "a request the game doesn't take is withdrawn");
+        Check.That(ram.AsSpan(RoomTeleporter.RoutineAddress, RoomTeleporter.RequestAddress - RoomTeleporter.RoutineAddress).SequenceEqual(RoomTeleporter.Routine.AsSpan(0, RoomTeleporter.RequestAddress - RoomTeleporter.RoutineAddress)), "the routine stays installed");
+
+        memory.Broken = true;
+        Check.That((await maria.Run(session, default)).Contains("no longer") && (await RoomTeleporter.GoTo(session, room, default)).Contains("no longer"), "notices that the game has gone");
     }
 }

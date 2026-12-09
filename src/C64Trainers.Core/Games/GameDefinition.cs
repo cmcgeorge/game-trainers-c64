@@ -1,3 +1,4 @@
+using System.Globalization;
 using C64Trainers.Core.Memory;
 
 namespace C64Trainers.Core.Games;
@@ -13,6 +14,12 @@ public sealed record GameField(string Key, string Name, int Address, ValueCodec 
 
     /// <summary>Further rounding for a number that has gaps, such as minutes and seconds.</summary>
     public Func<long, long>? Adjust { get; init; }
+
+    /// <summary>How to show a value when a plain number would mislead, such as a time of day.</summary>
+    public Func<long, string>? Format { get; init; }
+
+    /// <summary>A value as the player should see it: <see cref="Format"/>, or the number with thousands separators.</summary>
+    public string Show(long value) => Format?.Invoke(value) ?? value.ToString("N0", CultureInfo.CurrentCulture);
 
     /// <summary>The value in on-screen units, or null when the memory does not hold a valid number.</summary>
     public long? Read(ReadOnlySpan<byte> ram) => Codec.Decode(ram.Slice(Address, Codec.Length)) * Scale;

@@ -2,7 +2,8 @@ namespace C64Trainers.Core.Games;
 
 /// <summary>
 /// Converts between a number and the way a game stores it. C64 games rarely store a score as a plain integer:
-/// the three here use packed decimal in both byte orders and one digit per byte.
+/// the forms here are packed decimal in both byte orders, and one digit per byte, either as a number or as the
+/// character that prints it.
 /// </summary>
 public abstract class ValueCodec
 {
@@ -40,7 +41,10 @@ public abstract class ValueCodec
     public static ValueCodec BcdLowFirst(int bytes) => new BcdCodec(bytes, highFirst: false);
 
     /// <summary>One decimal digit (0-9) per byte, most significant first.</summary>
-    public static ValueCodec Digits(int count) => new DigitCodec(count);
+    public static ValueCodec Digits(int count) => new DigitCodec(count, 0);
+
+    /// <summary>One decimal digit per byte, held as its character code ('0' is $30), most significant first.</summary>
+    public static ValueCodec CharDigits(int count) => new DigitCodec(count, (byte)'0');
 
     private sealed class BinaryCodec(int length) : ValueCodec
     {
@@ -87,7 +91,7 @@ public abstract class ValueCodec
         }
     }
 
-    private sealed class DigitCodec(int length) : ValueCodec
+    private sealed class DigitCodec(int length, byte zero) : ValueCodec
     {
         public override int Length => length;
         public override long Capacity => (long)Math.Pow(10, length) - 1;
@@ -97,15 +101,16 @@ public abstract class ValueCodec
             long value = 0;
             for (int i = 0; i < length; i++)
             {
-                if (bytes[i] > 9) return null;
-                value = value * 10 + bytes[i];
+                int digit = bytes[i] - zero;
+                if (digit is < 0 or > 9) return null;
+                value = value * 10 + digit;
             }
             return value;
         }
 
         protected override void EncodeCore(long value, Span<byte> bytes)
         {
-            for (int i = length - 1; i >= 0; i--, value /= 10) bytes[i] = (byte)(value % 10);
+            for (int i = length - 1; i >= 0; i--, value /= 10) bytes[i] = (byte)(zero + value % 10);
         }
     }
 }

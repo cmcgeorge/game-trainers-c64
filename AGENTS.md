@@ -24,7 +24,7 @@ Dot-folders are git-ignored and must stay that way: `.game` (copyrighted disk im
 
 **Patches.** A patch site replaces known bytes with known bytes of the same length, and anything unfamiliar is left alone. Sites are re-applied on every poll. The state shown comes from memory, so where a crack's own trainer changes the same instruction, use the same replacement bytes and the two will agree.
 
-**Numbers.** C64 games seldom store plain integers. `ValueCodec` covers the forms met so far: packed decimal in either byte order, one digit per byte, bytes and words.
+**Numbers.** C64 games seldom store plain integers. `ValueCodec` covers the forms met so far: packed decimal in either byte order, one digit per byte (as a number or as its character), bytes and words. A field whose plain number would mislead, such as a time of day, gives a `Format` for showing it.
 
 ## Adding a game
 
@@ -32,7 +32,7 @@ Dot-folders are git-ignored and must stay that way: `.game` (copyrighted disk im
 2. Look for the code that draws the status display (`python .\scripts\dis6502.py .data\<game>_play.bin <addr> <count>`). It names the variables it prints. Text with placeholders is the quickest way in.
 3. Confirm every variable by writing to it and reading the game's own screen. Confirm every patch against a control run from the same snapshot, with the same input and no patch (`.\scripts\live_test.py`). A patch that "works" without a control run has not been tested.
 4. Choose at least three signatures of 12 bytes or more: code the trainer never changes, present in every stage and every version you support.
-5. Add the project to the solution, to `Run.ps1` and to `GameChecks.All`, and write its document in `docs`.
+5. Add the project to the solution, to `Run.ps1`, to `FormatCheck.csproj` and to `GameChecks.All`, and write its document in `docs`. `dotnet sln add` rewrites the whole solution file, so add the entries by hand in the existing style.
 
 Driving VICE from a script:
 
@@ -43,6 +43,8 @@ Driving VICE from a script:
 - Store checkpoints (monitor command `0x12`) find the code that changes a variable fastest. A hit arrives as a checkpoint event (type `0x11`, request id `0xFFFFFFFF`) followed by a stop event; every other command also produces a stop event, so don't treat any stop as a hit. A checkpoint on something redrawn every frame never goes quiet, so give the wait a time limit.
 - Save and restore snapshots with commands `0x41` and `0x42` to repeat a control run from the same moment. Command `0x84` returns the screen as 8-bit palette indexes, which is enough to see where the game is.
 - Some loaders don't survive warp mode: Kane hangs at `READY.` if it is autostarted with `-autostart-warp`.
+- A posted key can be too short. Jet Set Willy's intro missed Space held for 0.15 s and took it held for 0.6 s.
+- The first key posted after restoring a snapshot is sometimes lost, so run every control pair twice.
 - A crack's own cheat menu is a free map. Answer every question both ways, play to the same point, and compare memory: the bytes that differ in code are the crack's patches.
 
 ## Build and test

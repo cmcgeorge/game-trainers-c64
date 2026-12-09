@@ -1,6 +1,6 @@
 # C64 game trainers
 
-Windows trainers for Commodore 64 games running in the [VICE](https://vice-emu.sourceforge.io/) emulator. Start a game in VICE, start its trainer, and the trainer connects by itself. VICE needs no special settings, and the disk images are never changed.
+Windows trainers for Commodore 64 games running in the [VICE](https://vice-emu.sourceforge.io/) emulator. Start a game in VICE, start its trainer, and the trainer connects by itself. VICE needs no special settings, and the disk and tape images are never changed.
 
 | Game | Trainer highlights |
 |---|---|
@@ -14,6 +14,7 @@ Windows trainers for Commodore 64 games running in the [VICE](https://vice-emu.s
 | **Karateka** (Brøderbund, 1984) | Unlimited energy, opponents can't recover, one-hit kills, the palace gate can't fall on you |
 | **The Movie Monster Game** (Epyx, 1986) | Unlimited endurance and special actions, full endurance, count the film's objective as met |
 | **Transformers** (Denton Designs / Ocean, 1985) | Unlimited shields, firepower and strength, no time limit, repair the Autobot in play |
+| **Jet Set Willy** (Software Projects, 1985) | Unlimited lives, harmless guardians, hazards and falls, stopped clock, send Maria to bed, and every room listed with the items left in it and a button to go there |
 
 Every trainer also lets you change and freeze values such as score, money and time.
 
@@ -32,7 +33,7 @@ Then, in this folder:
 .\Run.ps1 -Trainer Ghostbusters -Play -Numpad    # start the game too
 ```
 
-`-Play` starts VICE with the game's disk image from the `.game` folder, or the one you give with `-Disk`. `-Numpad` makes the number pad the joystick for that session, in the port the game uses: 8, 2, 4 and 6 to move, 0 to fire. Leave it out if you have already set up a joystick in VICE.
+`-Play` starts VICE with the game's disk or tape image from the `.game` folder, or the one you give with `-Disk`. `-Numpad` makes the number pad the joystick for that session, in the port the game uses: 8, 2, 4 and 6 to move, 0 to fire. Leave it out if you have already set up a joystick in VICE.
 
 Disks load at the speed of a real C64. To hurry one along, turn on warp mode in VICE (Alt+W) and turn it off when the game appears.
 
@@ -43,13 +44,14 @@ Other options: `-Test` runs the checks, `-Publish` makes a program you can copy 
 - **Cheats** has switches that change the program, and one-click buttons. The switches show what is really in memory, so if your copy of the game has a cheat menu of its own, cheats you chose there show as on. You can turn those off too.
 - **Values** shows live numbers. Type a new one and press Set. Freeze holds it.
 - **Map** (Phantoms only) shows the asteroid, you, and everything left to collect. Click an open part of the cave to go there.
+- **Rooms** (Jet Set Willy only) lists every room and the items left in it. Go takes Willy there, onto a floor out of the guardians' reach where the room has one.
 - **Help** explains the controls and what each game expects of you.
 
 If you reset the C64 or load something else, the trainer stops writing at once. Load the game again and it reconnects, with your switches and frozen values back in place. To undo a cheat, switch it off before closing the trainer: closing it leaves the game as it is.
 
 ## Which versions work
 
-The trainers were written for, and tested with, these disk images:
+The trainers were written for, and tested with, these disk and tape images:
 
 | Game | Image | SHA-256 starts |
 |---|---|---|
@@ -64,6 +66,7 @@ The trainers were written for, and tested with, these disk images:
 | Karateka | `Karateka.d64` (Remember `+3`) | `ed7a8157` |
 | The Movie Monster Game | `Movie Monster Game.d64` (Nostalgia `+2`) | `8c86bc83` |
 | Transformers | `Transformers.d64` (Mr Z) | `d856f088` |
+| Jet Set Willy | `JETSETW1.T64` (Commo Bam `+3`) | `5e40ca0d` |
 
 Other releases may well work, because the trainers look for the game's code rather than for a file. If a trainer doesn't recognise a version it stays on "Waiting", and if it meets unfamiliar code it leaves that code alone.
 
@@ -73,10 +76,12 @@ Other releases may well work, because the trainers look for the game's code rath
 - **Kane stops at `READY.` with a black border.** It was loaded with warp mode on, which this copy can't take. Reset VICE and load it at normal speed.
 - **The joystick does nothing.** Check the port in the trainer's title bar. Ghostbusters uses port 1, The Bard's Tale uses the keyboard, and the others use port 2.
 - **Raid Over Moscow goes back to its title screen.** It does that after a minute without input.
+- **Jet Set Willy stops moving.** The keys A to L pause it. Press Space to carry on.
+- **Willy dies again as soon as he reappears.** After losing a life he starts where he came into the room, so a guardian or a fall there can take every life. Turn on the cheats, or use Rooms to go somewhere else.
 - **"Windows won't let the trainer into VICE".** VICE is running as administrator. Run it normally, or run the trainer as administrator as well.
 - **VICE says an Action Replay cartridge "is not a valid CRT file".** Many old `.crt` files give a header length of 32 bytes instead of 64, and current VICE refuses them. Changing the byte at offset `0x13` from `20` to `40` fixes it.
 
 ## More
 
-- [docs/Ghostbusters.md](docs/Ghostbusters.md), [docs/PhantomsOfTheAsteroid.md](docs/PhantomsOfTheAsteroid.md), [docs/RaidOverMoscow.md](docs/RaidOverMoscow.md), [docs/KungFuMaster.md](docs/KungFuMaster.md), [docs/MasterOfMagic.md](docs/MasterOfMagic.md), [docs/BardsTale.md](docs/BardsTale.md), [docs/Kane.md](docs/Kane.md), [docs/Karateka.md](docs/Karateka.md), [docs/MovieMonster.md](docs/MovieMonster.md) and [docs/Transformers.md](docs/Transformers.md) explain how each game works inside and how that was established.
+- [docs/Ghostbusters.md](docs/Ghostbusters.md), [docs/PhantomsOfTheAsteroid.md](docs/PhantomsOfTheAsteroid.md), [docs/RaidOverMoscow.md](docs/RaidOverMoscow.md), [docs/KungFuMaster.md](docs/KungFuMaster.md), [docs/MasterOfMagic.md](docs/MasterOfMagic.md), [docs/BardsTale.md](docs/BardsTale.md), [docs/Kane.md](docs/Kane.md), [docs/Karateka.md](docs/Karateka.md), [docs/MovieMonster.md](docs/MovieMonster.md), [docs/Transformers.md](docs/Transformers.md) and [docs/JetSetWilly.md](docs/JetSetWilly.md) explain how each game works inside and how that was established.
 - [AGENTS.md](AGENTS.md) explains the code and how to add a game.

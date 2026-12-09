@@ -30,7 +30,7 @@ public sealed class FieldViewModel : ObservableObject
     public string Name => Field.Name;
 
     /// <summary>Tool tip, with the allowed range.</summary>
-    public string Help => Field.ReadOnly ? Field.Help : $"{Field.Help}\nAllowed: {Field.Minimum:N0} to {Field.Maximum:N0}.";
+    public string Help => Field.ReadOnly ? Field.Help : $"{Field.Help}\nAllowed: {Field.Show(Field.Minimum)} to {Field.Show(Field.Maximum)}.";
 
     /// <summary>False for a row that is only shown.</summary>
     public bool IsEditable => !Field.ReadOnly;
@@ -79,7 +79,7 @@ public sealed class FieldViewModel : ObservableObject
                     return;
                 }
                 _owner.Session.Freeze(Field, hold.Value);
-                _owner.Say($"{Name} is frozen at {_owner.Session.FrozenValue(Field):N0}.");
+                _owner.Say($"{Name} is frozen at {Field.Show(_owner.Session.FrozenValue(Field) ?? Field.Clamp(hold.Value))}.");
             }
             SetField(ref _frozen, value);
         }
@@ -93,7 +93,7 @@ public sealed class FieldViewModel : ObservableObject
 
     internal void Update(byte[]? ram)
     {
-        Current = ram is null ? "–" : Field.Read(ram)?.ToString("N0", CultureInfo.CurrentCulture) ?? "–";
+        Current = ram is not null && Field.Read(ram) is { } value ? Field.Show(value) : "–";
         SetCommand.Refresh();
         MaxCommand.Refresh();
     }
@@ -112,7 +112,7 @@ public sealed class FieldViewModel : ObservableObject
             return;
         }
         Input = allowed.ToString(CultureInfo.CurrentCulture);
-        _owner.Say(allowed == value ? $"{Name} set to {allowed:N0}." : $"{Name} set to {allowed:N0}, the nearest value the game allows.");
+        _owner.Say(allowed == value ? $"{Name} set to {Field.Show(allowed)}." : $"{Name} set to {Field.Show(allowed)}, the nearest value the game allows.");
     }
 
     private static long? Parse(string text) =>
