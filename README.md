@@ -15,6 +15,7 @@ Windows trainers for Commodore 64 games running in the [VICE](https://vice-emu.s
 | **The Movie Monster Game** (Epyx, 1986) | Unlimited endurance and special actions, full endurance, count the film's objective as met |
 | **Transformers** (Denton Designs / Ocean, 1985) | Unlimited shields, firepower and strength, no time limit, repair the Autobot in play |
 | **Jet Set Willy** (Software Projects, 1985) | Unlimited lives, harmless guardians, hazards and falls, stopped clock, send Maria to bed, and every room listed with the items left in it and a button to go there |
+| **Centauri Alliance** (Brøderbund, 1990) | A party that can't be hurt, unlimited PSI and ammunition, one-hit kills, free shopping and training, no random encounters, heal and revive, credits, training at once, and a live map of every square with a click to go there |
 
 Every trainer also lets you change and freeze values such as score, money and time.
 
@@ -45,6 +46,7 @@ Other options: `-Test` runs the checks, `-Publish` makes a program you can copy 
 - **Values** shows live numbers. Type a new one and press Set. Freeze holds it.
 - **Map** (Phantoms only) shows the asteroid, you, and everything left to collect. Click an open part of the cave to go there.
 - **Rooms** (Jet Set Willy only) lists every room and the items left in it. Go takes Willy there, onto a floor out of the guardians' reach where the room has one.
+- **Map** (Centauri Alliance) shows the map the party is on: walls, doors, events, teleports, hazards and the squares where a fight can start. Click a square to go there.
 - **Help** explains the controls and what each game expects of you.
 
 If you reset the C64 or load something else, the trainer stops writing at once. Load the game again and it reconnects, with your switches and frozen values back in place. To undo a cheat, switch it off before closing the trainer: closing it leaves the game as it is.
@@ -67,15 +69,19 @@ The trainers were written for, and tested with, these disk and tape images:
 | The Movie Monster Game | `Movie Monster Game.d64` (Nostalgia `+2`) | `8c86bc83` |
 | Transformers | `Transformers.d64` (Mr Z) | `d856f088` |
 | Jet Set Willy | `JETSETW1.T64` (Commo Bam `+3`) | `5e40ca0d` |
+| Centauri Alliance | `caboot.d64` (Hotline), with `carost1.d64` to `carost5.d64` | `1eaa2276` (boot) |
 
 Other releases may well work, because the trainers look for the game's code rather than for a file. If a trainer doesn't recognise a version it stays on "Waiting", and if it meets unfamiliar code it leaves that code alone.
 
 ## Troubleshooting
 
-- **It stays on "Waiting for … to finish loading".** Wait for the game's own title screen. A crack intro or loading picture isn't the game yet. The Movie Monster Game trainer connects only once a film starts, because the marquee and the cinema are a separate program.
+- **It stays on "Waiting for … to finish loading".** Wait for the game's own title screen. A crack intro or loading picture isn't the game yet. The Movie Monster Game trainer connects only once a film starts, because the marquee and the cinema are a separate program. The Centauri Alliance trainer connects once the game has finished loading after its story, when it asks for the ROSTER disk.
 - **Kane stops at `READY.` with a black border.** It was loaded with warp mode on, which this copy can't take. Reset VICE and load it at normal speed.
-- **The joystick does nothing.** Check the port in the trainer's title bar. Ghostbusters uses port 1, The Bard's Tale uses the keyboard, and the others use port 2.
+- **The joystick does nothing.** Check the port in the trainer's title bar. Ghostbusters uses port 1, The Bard's Tale and Centauri Alliance use the keyboard, and the others use port 2.
 - **Raid Over Moscow goes back to its title screen.** It does that after a minute without input.
+- **Centauri Alliance doesn't respond to ESC.** The game's ESC is the C64's ← key, which is End on a PC keyboard in VICE. Esc is RUN/STOP.
+- **Centauri Alliance asks for a disk you can't find.** The file names don't match the game's numbers: the ROSTER disk is `carost1.d64`, and Scenario Disks 1 to 4 are `carost4`, `carost5`, `carost2` and `carost3`. Wait for each load to finish before swapping; a disk changed mid-load leaves the game with wrong data.
+- **Centauri Alliance misbehaves on Scenario 2 or 4.** In the images this trainer was written with, `carost5.d64` and `carost3.d64` lack the code for their shops, stairways and story events, so those places can't be played properly. The maps on them are intact.
 - **Jet Set Willy stops moving.** The keys A to L pause it. Press Space to carry on.
 - **Willy dies again as soon as he reappears.** After losing a life he starts where he came into the room, so a guardian or a fall there can take every life. Turn on the cheats, or use Rooms to go somewhere else.
 - **"Windows won't let the trainer into VICE".** VICE is running as administrator. Run it normally, or run the trainer as administrator as well.
@@ -83,5 +89,5 @@ Other releases may well work, because the trainers look for the game's code rath
 
 ## More
 
-- [docs/Ghostbusters.md](docs/Ghostbusters.md), [docs/PhantomsOfTheAsteroid.md](docs/PhantomsOfTheAsteroid.md), [docs/RaidOverMoscow.md](docs/RaidOverMoscow.md), [docs/KungFuMaster.md](docs/KungFuMaster.md), [docs/MasterOfMagic.md](docs/MasterOfMagic.md), [docs/BardsTale.md](docs/BardsTale.md), [docs/Kane.md](docs/Kane.md), [docs/Karateka.md](docs/Karateka.md), [docs/MovieMonster.md](docs/MovieMonster.md), [docs/Transformers.md](docs/Transformers.md) and [docs/JetSetWilly.md](docs/JetSetWilly.md) explain how each game works inside and how that was established.
+- [docs/Ghostbusters.md](docs/Ghostbusters.md), [docs/PhantomsOfTheAsteroid.md](docs/PhantomsOfTheAsteroid.md), [docs/RaidOverMoscow.md](docs/RaidOverMoscow.md), [docs/KungFuMaster.md](docs/KungFuMaster.md), [docs/MasterOfMagic.md](docs/MasterOfMagic.md), [docs/BardsTale.md](docs/BardsTale.md), [docs/Kane.md](docs/Kane.md), [docs/Karateka.md](docs/Karateka.md), [docs/MovieMonster.md](docs/MovieMonster.md), [docs/Transformers.md](docs/Transformers.md), [docs/JetSetWilly.md](docs/JetSetWilly.md) and [docs/CentauriAlliance.md](docs/CentauriAlliance.md) explain how each game works inside and how that was established.
 - [AGENTS.md](AGENTS.md) explains the code and how to add a game.

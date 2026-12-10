@@ -16,5 +16,6 @@
     <ProjectReference Include="..\..\src\MovieMonsterTrainer\MovieMonsterTrainer.csproj" />
     <ProjectReference Include="..\..\src\TransformersTrainer\TransformersTrainer.csproj" />
     <ProjectReference Include="..\..\src\JetSetWillyTrainer\JetSetWillyTrainer.csproj" />
+    <ProjectReference Include="..\..\src\CentauriAllianceTrainer\CentauriAllianceTrainer.csproj" />
   </ItemGroup>
 </Project>

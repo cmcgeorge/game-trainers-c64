@@ -7,6 +7,8 @@ using BardsTaleTrainer.Game;
 using C64Trainers.Core.Games;
 using C64Trainers.Core.Memory;
 using C64Trainers.Wpf;
+using CentauriAllianceTrainer;
+using CentauriAllianceTrainer.Game;
 using GhostbustersTrainer.Game;
 using JetSetWillyTrainer;
 using JetSetWillyTrainer.Game;
@@ -44,6 +46,7 @@ internal static class Program
         Group("The Movie Monster Game", () => Task.Run(GameChecks.MovieMonster).GetAwaiter().GetResult());
         Group("Transformers", () => Task.Run(GameChecks.Transformers).GetAwaiter().GetResult());
         Group("Jet Set Willy", () => Task.Run(GameChecks.JetSetWilly).GetAwaiter().GetResult());
+        Group("Centauri Alliance", () => Task.Run(GameChecks.CentauriAlliance).GetAwaiter().GetResult());
         Group("Windows", Windows);
         Group("Memory dumps", Dumps);
         Console.WriteLine($"{Check.Passed} passed, {Check.Failed} failed");
@@ -147,6 +150,33 @@ internal static class Program
         Check.Equal(0, wrong, $"{file}: {Mansion.RoomName(ram, room)} is drawn as its record describes");
     }
 
+    /// <summary>Centauri Alliance's party, the map recognised, and whether the party is walking around.</summary>
+    private static void CentauriAllianceDump(string file, byte[] ram)
+    {
+        Check.That(Party.Name(ram, 0) == "Ransom" && Party.Name(ram, 6) == "Myriel" && !Party.IsPresent(ram, 7), file + ": the ALLIES party");
+        Check.Equal("Lunabase", World.Identify(ram)?.Name, file + ": the map is recognised");
+        Check.Equal(file == "ca_luna.bin", World.IsExploring(ram), file + ": whether the party is walking around");
+        Check.Equal(World.EventNames[0x04], World.DescribeEvent(World.EventAt(ram, 10, 6) ?? 0), file + ": Alliance HQ is where the party came out");
+        var walls = World.Walls(ram, 9, 6);
+        Check.That(World.IsDoor(walls[0]) && walls[2] == 0, file + ": a door into HQ to the north, open street to the south");
+        if (file != "ca_luna.bin") return;
+        // Draw the real map without a screen: a wall or door on every edge of the map, and the party's arrow on top.
+        var canvas = new AreaMapCanvas();
+        canvas.Update(ram);
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen()) canvas.Draw(dc);
+        var drawing = visual.Drawing;
+        Check.That(drawing.Children.Count > 600 && drawing.Children[^1] is GeometryDrawing { Brush: SolidColorBrush { Color: var c } } && c == Colors.Magenta
+            && drawing.Bounds.Width >= AreaMapCanvas.Cell * World.Size, file + ": the map draws, with the party last: " + drawing.Children.Count);
+        var copy = (byte[])ram.Clone();
+        var memory = new ArrayMemory(copy);
+        var session = new TrainerSession(CentauriAllianceGame.Definition);
+        Check.That(session.Attach(memory), file + ": attaches");
+        Check.That(CentauriAllianceGame.Definition.Actions[3].Run(session, default).GetAwaiter().GetResult().Contains("Lunabase")
+            && Enumerable.Range(0, 256).All(k => World.Contents(copy, 15 - k / 16, k % 16).HasFlag(Square.Seen))
+            && Enumerable.Range(0, 256).All(k => (copy[World.NorthWalls + k] & 0xBF) == (ram[World.NorthWalls + k] & 0xBF)), file + ": reveal marks every square seen and changes nothing else");
+    }
+
     /// <summary>Clicks a Go button on Jet Set Willy's Rooms tab and checks that it asks for its own room.</summary>
     private static void RoomsTab(TrainerWindow window, ArrayMemory memory)
     {
@@ -176,6 +206,7 @@ internal static class Program
     private static (string, Func<TrainerViewModel, FrameworkElement>)? ExtraTab(GameDefinition game) =>
         game == PhantomsGame.Definition ? ("Map", vm => new MapView(vm))
         : game == JetSetWillyGame.Definition ? ("Rooms", vm => new RoomsView(vm))
+        : game == CentauriAllianceGame.Definition ? ("Map", vm => new AreaMapView(vm))
         : null;
 
     /// <summary>Real memory, saved from the games. The dumps contain copyrighted code, so they aren't in the repository.</summary>
@@ -219,6 +250,9 @@ internal static class Program
             ("jsw_play0.bin", JetSetWillyGame.Definition, new[] { ("lives", 8L), ("items", 0), ("clock", 7_00_10) }, none),
             ("jsw_play1.bin", JetSetWillyGame.Definition, new[] { ("lives", 8L), ("items", 1), ("clock", 7_00_24) }, none),
             ("jsw_play_yyy.bin", JetSetWillyGame.Definition, new[] { ("lives", 8L), ("items", 0) }, new[] { ("lives", PatchState.On), ("guardians", PatchState.On), ("clock", PatchState.On) }),
+            ("ca_hq.bin", CentauriAllianceGame.Definition, new[] { ("life1", 22L), ("psi7", 22), ("life8", 0), ("credits", 4000), ("north", 10), ("east", 6), ("facing", 0), ("port", 0) }, new[] { ("onehit", PatchState.Unknown) }),
+            ("ca_luna.bin", CentauriAllianceGame.Definition, new[] { ("life2", 26L), ("psi3", 17), ("credits", 4000), ("north", 9), ("east", 6), ("facing", 2), ("port", 0) }, new[] { ("onehit", PatchState.Unknown) }),
+            ("ca_combat.bin", CentauriAllianceGame.Definition, new[] { ("life4", 24L), ("psi6", 19), ("north", 6), ("east", 11), ("facing", 1) }, new[] { ("encounters", PatchState.Unknown) }),
         })
         {
             string path = folder is null ? file : Path.Combine(folder, file);
@@ -236,6 +270,7 @@ internal static class Program
             if (game == RaidOverMoscowGame.Definition)
                 Check.That(ram.AsSpan(RaidOverMoscowGame.ShortcutAddress, 5).SequenceEqual(RaidOverMoscowGame.ShortcutCode) && ram[RaidOverMoscowGame.MarkerAddress] == 0, file + ": stage shortcuts");
             if (game == JetSetWillyGame.Definition) JetSetWillyDump(file, ram);
+            if (game == CentauriAllianceGame.Definition) CentauriAllianceDump(file, ram);
             if (game != PhantomsGame.Definition) continue;
 
             Check.That(ram.AsSpan(Teleporter.RoutineAddress, 46).IndexOfAnyExcept((byte)0) < 0 && ram.AsSpan(Teleporter.HookAddress, 3).SequenceEqual(Teleporter.OriginalHook), file + ": room for the teleporter");

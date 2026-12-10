@@ -1,4 +1,5 @@
 using BardsTaleTrainer.Game;
+using CentauriAllianceTrainer.Game;
 using C64Trainers.Core.Games;
 using C64Trainers.Core.Memory;
 using GhostbustersTrainer.Game;
@@ -30,6 +31,7 @@ internal static class GameChecks
         MovieMonsterGame.Definition,
         TransformersGame.Definition,
         JetSetWillyGame.Definition,
+        CentauriAllianceGame.Definition,
     };
 
     /// <summary>Rules every definition must obey.</summary>
@@ -576,5 +578,73 @@ internal static class GameChecks
 
         memory.Broken = true;
         Check.That((await maria.Run(session, default)).Contains("no longer") && (await RoomTeleporter.GoTo(session, room, default)).Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task CentauriAlliance()
+    {
+        var game = CentauriAllianceGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction heal = game.Actions[0], credits = game.Actions[1], training = game.Actions[2], reveal = game.Actions[3];
+
+        Check.That(game.Field("facing").Show(2) == "South" && game.Field("port").Show(10) == "Keppa Var" && game.Field("port").ReadOnly, "facing and port are shown as words, and the port can't be set");
+        Check.That((await heal.Run(session, default)).Contains("no one"), "actions need a party");
+
+        // Two members: a dead human with LIFE 20 and PSI 9 at most, and a mechanoid with no PSI.
+        int first = Party.Record(0), second = Party.Record(1);
+        new byte[] { 0xE1, 0xEC, 0xF0, 0xE8, 0xE1, 0xFF }.CopyTo(ram, first);
+        new byte[] { 20, 0, 0, 0, 9, 0, 0, 0 }.CopyTo(ram, first + Party.LifeMaximum);
+        ram[first + Party.Condition] = Party.Dead;
+        new byte[] { 0, 0, 1, 2, 3, 4 }.CopyTo(ram, first + Party.Experience);
+        new byte[] { 0xCD, 0xE5, 0xE3, 0xE8, 0xFF }.CopyTo(ram, second);
+        new byte[] { 0, 0, 0, 0, 0, 0 }.CopyTo(ram, second + Party.LifeMaximum);
+        ram[second + Party.Kind] = 2;
+        new byte[] { 7, 7, 7, 7, 7, 7 }.CopyTo(ram, second + Party.Credits);
+        Check.Equal("Alpha", Party.Name(ram, 0), "names are shown with a capital");
+        Check.Equal("", Party.Name(ram, 7), "an empty place has no name");
+
+        Check.That((await heal.Run(session, default)).Contains("2 member") && ram[first + Party.Condition] == Party.Alive
+            && Party.Word(ram, 0, Party.Life) == 20 && Party.Word(ram, 0, Party.Psi) == 9 && Party.Word(ram, 1, Party.Life) == 1, "heal brings back the dead with full LIFE and PSI, and never leaves anyone at 0");
+        Check.That((await credits.Run(session, default)).Contains("1 member") && Convert.ToHexString(ram, first + Party.Credits, 6) == "090909090909"
+            && Convert.ToHexString(ram, second + Party.Credits, 6) == "070707070707", "credits go to characters, not mechanoids");
+        Check.That((await training.Run(session, default)).Contains("1 member") && ram.AsSpan(first + Party.Experience, 6).IndexOfAnyExcept((byte)0) < 0, "experience still needed is cleared");
+        Check.That((await reveal.Run(session, default)).Contains("No map"), "reveal needs a map the trainer knows");
+
+        // A square at 5 north, 3 east: wall to the north, a door to the east, an event, a hazard, a possible fight.
+        int i = World.Index(5, 3);
+        Check.Equal(10 * 16 + 3, i, "row 0 of each plane is the northern edge");
+        ram[World.NorthWalls + i] = 0x80 | 0x20;
+        ram[World.EastWalls + i] = 0x80 | 0x26;
+        ram[World.SouthWalls + i] = 0x40;
+        ram[World.WestWalls + i] = 0x40 | 0x28;
+        Check.That(World.Walls(ram, 5, 3).SequenceEqual(new byte[] { 0x20, 0x26, 0x00, 0x28 }), "the walls of a square, without the flag bits");
+        Check.That(!World.IsDoor(0x20) && World.IsDoor(0x26) && World.IsDoor(0x21) && !World.IsDoor(0x28) && !World.IsDoor(0x02), "doors are walls with bit 0 or 1");
+        Check.Equal(Square.Encounter | Square.Event | Square.Hazard | Square.Teleport, World.Contents(ram, 5, 3), "what a square holds");
+        new byte[] { 5, 3, 0xFF, 0xFF }.CopyTo(ram, World.EventSquares);
+        ram[World.Events] = 0x05;
+        Check.That(World.EventAt(ram, 5, 3) == 5 && World.EventAt(ram, 3, 5) is null && World.DescribeEvent(5) == "Alliance Armory" && World.DescribeEvent(0x99).Contains("$99"), "events and their names");
+        Check.That(World.AllMaps.Count() == 50 && World.AllMaps.Select(m => m.Resource).Distinct().Count() == 50, "fifty maps, each named once");
+
+        Check.That((await PartyMover.GoTo(session, 3, 4, default) ?? "").Contains("walking around") && ram[World.NorthAddress] == 0, "the party is moved only while it is walking around");
+        World.ExplorerCode.CopyTo(ram, World.ExplorerAddress);
+        Check.That(!World.IsExploring(ram), "the walking loop must also be waiting for a key");
+        ram[World.WaitingFlag] = 1;
+        Check.That(World.IsExploring(ram), "the walking loop, waiting for a key, is recognised");
+        ram[World.BusyFlag] = 1;
+        Check.That(!World.IsExploring(ram), "not in Alliance HQ or a battle");
+        (ram[World.BusyFlag], ram[World.ReturningFlag]) = (0, 1);
+        Check.That(!World.IsExploring(ram), "not while the character sheet is open");
+        ram[World.ReturningFlag] = 0;
+        var moving = PartyMover.GoTo(session, 3, 4, default);
+        await Task.Delay(150);
+        Check.That(ram[World.NorthAddress] == 3 && ram[World.EastAddress] == 4 && ram[World.KeyCount] == 2 && ram[World.KeyBuffer] == 0xCA && ram[World.KeyBuffer + 1] == 0xCC, "the new position, then J and L for the game to redraw");
+        ram[World.KeyCount] = 0;
+        Check.Equal(null, await moving, "arrives when the game takes the keys");
+        Check.That(!World.IsExploring(ram.Select((b, k) => k == World.KeyCount ? (byte)1 : b).ToArray()), "not while keys are waiting");
+        Check.That((await PartyMover.GoTo(session, 16, 0, default) ?? "").Contains("off the map"), "squares off the map are refused");
+        Check.That((await PartyMover.GoTo(session, 1, 1, default) ?? "").Contains("didn't redraw") && ram[World.KeyCount] == 0, "keys the game doesn't take are taken back");
+
+        memory.Broken = true;
+        Check.That((await heal.Run(session, default)).Contains("no longer") && (await PartyMover.GoTo(session, 1, 1, default) ?? "").Contains("no longer"), "notices that the game has gone");
     }
 }

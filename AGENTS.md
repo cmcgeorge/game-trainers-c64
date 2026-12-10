@@ -45,6 +45,9 @@ Driving VICE from a script:
 - Some loaders don't survive warp mode: Kane hangs at `READY.` if it is autostarted with `-autostart-warp`.
 - A posted key can be too short. Jet Set Willy's intro missed Space held for 0.15 s and took it held for 0.6 s.
 - The first key posted after restoring a snapshot is sometimes lost, so run every control pair twice.
+- VICE's remote text monitor (`-remotemonitor`, a second port) has `attach "file" 8`, which swaps disks with no hotkey. Wait for the game's load to finish first: a loader reads whatever disk is in the drive.
+- A checkpoint on the game's print-a-character routine logs everything it says, which is quicker than reading a bitmap screen. Don't post keys while it is logging: they are lost while the emulation is stopped.
+- A game that waits for a key can often be made to act by writing keys into its own key buffer, as Centauri Alliance's trainer does to redraw after moving the party.
 - A crack's own cheat menu is a free map. Answer every question both ways, play to the same point, and compare memory: the bytes that differ in code are the crack's patches.
 
 ## Build and test
