@@ -35,11 +35,15 @@ public partial class TrainerWindow : Window
             await ViewModel.PollAsync();
         };
         Loaded += (_, _) => _timer.Start();
+        bool closeWhenIdle = false;
         Closing += async (_, e) =>
         {
             if (!ViewModel.IsBusy) return;
             // Let the action finish tidying up, or the game could be left with temporary changes.
             e.Cancel = true;
+            // A second click while waiting must not start a second wait, whose Close would find the window closing.
+            if (closeWhenIdle) return;
+            closeWhenIdle = true;
             ViewModel.Cancel();
             while (ViewModel.IsBusy) await Task.Delay(20);
             Close();

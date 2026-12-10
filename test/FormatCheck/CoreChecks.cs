@@ -12,13 +12,15 @@ internal static class CoreChecks
         Check.Equal("3412", Convert.ToHexString(ValueCodec.BcdLowFirst(2).Encode(1234)), "BCD, low pair first");
         Check.Equal("00000007060504", Convert.ToHexString(ValueCodec.Digits(7).Encode(7654)), "one digit per byte");
         Check.Equal("3412", Convert.ToHexString(ValueCodec.Word.Encode(0x1234)), "16-bit, low byte first");
+        Check.Equal("1234", Convert.ToHexString(ValueCodec.WordHighFirst.Encode(0x1234)), "16-bit, high byte first");
+        Check.Equal(0x270FL, ValueCodec.WordHighFirst.Decode(new byte[] { 0x27, 0x0F }), "16-bit, high byte first, read");
         Check.Equal("FF", Convert.ToHexString(ValueCodec.Byte.Encode(255)), "byte");
         Check.Equal(null, ValueCodec.BcdHighFirst(1).Decode(new byte[] { 0x3A }), "a hex digit isn't decimal");
         Check.Equal(null, ValueCodec.Digits(2).Decode(new byte[] { 1, 10 }), "ten isn't a digit");
         Check.Equal("303730303130", Convert.ToHexString(ValueCodec.CharDigits(6).Encode(70_010)), "one digit per byte, as characters");
         Check.Equal(null, ValueCodec.CharDigits(2).Decode("1:"u8), "':' isn't a digit character");
         Check.Equal(null, ValueCodec.CharDigits(2).Decode(new byte[] { 0x31, 0x2F }), "nor is the character before '0'");
-        foreach (var (name, codec) in new[] { ("BCD high", ValueCodec.BcdHighFirst(3)), ("BCD low", ValueCodec.BcdLowFirst(2)), ("digits", ValueCodec.Digits(4)), ("characters", ValueCodec.CharDigits(6)), ("word", ValueCodec.Word), ("byte", ValueCodec.Byte) })
+        foreach (var (name, codec) in new[] { ("BCD high", ValueCodec.BcdHighFirst(3)), ("BCD low", ValueCodec.BcdLowFirst(2)), ("digits", ValueCodec.Digits(4)), ("characters", ValueCodec.CharDigits(6)), ("word", ValueCodec.Word), ("word, high first", ValueCodec.WordHighFirst), ("byte", ValueCodec.Byte) })
         {
             foreach (long value in new[] { 0, 1, 9, 10, codec.Capacity / 2, codec.Capacity - 1, codec.Capacity })
                 Check.Equal(value, codec.Decode(codec.Encode(value)), $"{name} round-trips {value}");

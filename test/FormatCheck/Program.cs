@@ -92,6 +92,12 @@ internal static class Program
 
             if (game == JetSetWillyGame.Definition) RoomsTab(window, memory);
 
+            var onTop = FindAll<CheckBox>(content).Single(c => AutomationProperties.GetAutomationId(c) == "keep-on-top");
+            onTop.IsChecked = true;
+            bool raised = window.Topmost;
+            onTop.IsChecked = false;
+            Check.That(raised && !window.Topmost, game.Name + ": Keep on top follows its check box");
+
             var row = trainer.Fields.First(f => f.IsEditable);
             row.Input = "abc";
             row.SetCommand.Execute(null);
@@ -227,9 +233,9 @@ internal static class Program
             ("kfm_title.bin", KungFuMasterGame.Definition, Array.Empty<(string, long)>(), none),
             ("kfm_play.bin", KungFuMasterGame.Definition, new[] { ("energy", 15L), ("lives", 2), ("floor", 1) }, none),
             ("mom_title.bin", MasterOfMagicGame.Definition, Array.Empty<(string, long)>(), none),
-            ("mom_play.bin", MasterOfMagicGame.Definition, new[] { ("body", 30L), ("mind", 30), ("attack", 18), ("defense", 40), ("dexterity", 25), ("capacity", 1), ("x", 123), ("y", 148) }, none),
+            ("mom_play.bin", MasterOfMagicGame.Definition, new[] { ("body", 30L), ("mind", 30), ("attack", 18), ("defense", 40), ("dexterity", 25), ("x", 123), ("y", 148) }, none),
             ("bt_title.bin", BardsTaleGame.Definition, Array.Empty<(string, long)>(), none),
-            ("bt_play.bin", BardsTaleGame.Definition, new[] { ("s1_hp", 7L), ("s1_sp", 0), ("s1_gold", 187), ("s2_hp", 14), ("s6_xp", 1_503_295), ("east", 15), ("north", 24) }, none),
+            ("bt_play.bin", BardsTaleGame.Definition, new[] { ("hits1", 7L), ("sp1", 0), ("gold", 187), ("hits2", 9_998), ("hits6", 199), ("sp6", 269), ("xp6", 1_503_295), ("east", 15), ("north", 24) }, none),
             ("kane_title.bin", KaneGame.Definition, Array.Empty<(string, long)>(), none),
             ("kane_birds.bin", KaneGame.Definition, new[] { ("score", 10L), ("lives", 0), ("ammo", 10), ("birds", 0), ("round", 0) }, none),
             ("kane_ride.bin", KaneGame.Definition, new[] { ("score", 1063L), ("lives", 3), ("birds", 9), ("clock", 140) }, none),
@@ -271,6 +277,14 @@ internal static class Program
                 Check.That(ram.AsSpan(RaidOverMoscowGame.ShortcutAddress, 5).SequenceEqual(RaidOverMoscowGame.ShortcutCode) && ram[RaidOverMoscowGame.MarkerAddress] == 0, file + ": stage shortcuts");
             if (game == JetSetWillyGame.Definition) JetSetWillyDump(file, ram);
             if (game == CentauriAllianceGame.Definition) CentauriAllianceDump(file, ram);
+            if (game == MasterOfMagicGame.Definition && file == "mom_play.bin")
+                // $1B86: LDA $3F70 / CMP #x / BNE / LDA $3FB0 / CMP #y / BNE / LDA #$7B / STA $03C7, after the Amulet is put down.
+                Check.That(Convert.ToHexString(ram, 0x1B86, 19) == $"AD703FC9{MasterOfMagicGame.PedestalX:X2}D00CADB03FC9{MasterOfMagicGame.PedestalY:X2}D005A9{MasterOfMagicGame.QuestDone:X2}8DC703",
+                    file + ": the pedestal and the ending are where the game looks for them");
+            if (game == BardsTaleGame.Definition && file == "bt_play.bin")
+                Check.That(Enumerable.Range(0, BardsTaleGame.PartySize).All(m => ram[BardsTaleGame.Record(m)] == 0
+                    || GameChecks.BardsTaleAttributes(ram, BardsTaleGame.Record(m) + BardsTaleGame.Attributes).Take(5).All(a => a is >= 3 and <= BardsTaleGame.AttributeMaximum)),
+                    file + ": every member's attributes unpack to 3-18");
             if (game != PhantomsGame.Definition) continue;
 
             Check.That(ram.AsSpan(Teleporter.RoutineAddress, 46).IndexOfAnyExcept((byte)0) < 0 && ram.AsSpan(Teleporter.HookAddress, 3).SequenceEqual(Teleporter.OriginalHook), file + ": room for the teleporter");

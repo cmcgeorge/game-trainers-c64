@@ -72,7 +72,7 @@ public static class RaidOverMoscowGame
             "Space switches between the map and the hangar.",
             "In the hangar: fire lifts, up is thrust, left and right turn. Press F7 to open the door once you are off the ground, then fly out through it low and level.",
             "On the map, steer your squadron to the flashing launch site.",
-            "The jump buttons only work on the map screen. They use shortcuts the programmers left in: RUN/STOP with Q, 1, 2 or the left-arrow key does the same (RUN/STOP is Esc in VICE).",
+            "The jump buttons only work on the map screen. They use shortcuts the programmers left in: RUN/STOP with Q, 1, 2 or the left-arrow key does the same (in VICE, RUN/STOP is Esc and the left-arrow key is End).",
             "The game returns to its title screen if you don't touch the controls for a minute. That isn't a crash.",
         });
 

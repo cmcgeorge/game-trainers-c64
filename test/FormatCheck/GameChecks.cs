@@ -272,7 +272,7 @@ internal static class GameChecks
         Check.That(boss.Contains("Boss") && ram[KungFuMasterGame.EntityEnergyBase + 3] == 1, "weaken boss");
 
         string f5 = await game.Actions[6].Run(session, default);
-        Check.That(f5.Contains("Floor set to 5") && ram[0x0542] == 5 && ram[0x0543] == 5, "select floor 5");
+        Check.That(f5.Contains("Floor 5 is set") && ram[0x0542] == 5 && ram[0x0543] == 5, "select floor 5");
 
         memory.Broken = true;
         Check.That((await game.Actions[0].Run(session, default)).Contains("no longer"), "notices game stopped");
@@ -288,10 +288,18 @@ internal static class GameChecks
         Check.That(ram[0x4EC5] == 30 && ram[0x4E85] == 30 && ram[0x4F46] == 30 && ram[0x4F05] == 30, "refill body and mind");
 
         await game.Actions[1].Run(session, default);
-        Check.That(ram[0x4D89] == 200 && ram[0x4DC7] == 200 && ram[0x4E05] == 200 && ram[0x4ADA] == 15, "empower hero");
+        // $4ADA is object 25's place (in a container, worn), not a capacity: empowering must leave it alone.
+        Check.That(ram[0x4D89] == 200 && ram[0x4DC7] == 200 && ram[0x4E05] == 200 && ram[0x4ADA] == 0, "empower hero");
 
         ram[MasterOfMagicGame.AmuletXAddress] = 31;
         ram[MasterOfMagicGame.AmuletYAddress] = 150;
+        // Before a game the player's position reads 0, 0, and nothing is moved or ended.
+        foreach (int i in new[] { 2, 3, 4, 5 })
+            Check.That((await game.Actions[i].Run(session, default)).Contains("Start a game"), $"'{game.Actions[i].Name}' waits for a game");
+        Check.That(ram[MasterOfMagicGame.AmuletXAddress] == 31 && ram[MasterOfMagicGame.QuestAddress] == 0, "nothing written before a game");
+
+        ram[0x3F70] = 123;
+        ram[0x3FB0] = 148;
         await game.Actions[2].Run(session, default);
         Check.That(ram[MasterOfMagicGame.AmuletXAddress] == 0 && ram[MasterOfMagicGame.AmuletYAddress] == 0, "claim amulet");
 
@@ -299,11 +307,24 @@ internal static class GameChecks
         Check.That(ram[0x3F70] == 31 && ram[0x3FB0] == 150, "teleport to amulet chamber");
 
         await game.Actions[4].Run(session, default);
-        Check.That(ram[0x3F70] == 123 && ram[0x3FB0] == 148, "teleport to cavern entrance");
+        Check.That(ram[0x3F70] == 119 && ram[0x3FB0] == 150, "teleport to the pedestal, where $1B7F looks for the player");
+
+        await game.Actions[5].Run(session, default);
+        Check.Equal(MasterOfMagicGame.QuestDone, ram[MasterOfMagicGame.QuestAddress], "finish the quest");
 
         memory.Broken = true;
         Check.That((await game.Actions[0].Run(session, default)).Contains("no longer"), "notices game stopped");
     }
+
+    /// <summary>
+    /// St, IQ, Dx, Cn, Lk and the starting hits from a Bard's Tale record's four attribute bytes, unpacked the way
+    /// the game's own $43A6 does it: three values in two bytes, five bits, five bits split 3 + 2, then five bits.
+    /// </summary>
+    public static int[] BardsTaleAttributes(byte[] r, int at) => new[]
+    {
+        r[at] >> 3, (r[at] & 7) << 2 | r[at + 1] >> 6, r[at + 1] & 0x1F,
+        r[at + 2] >> 3, (r[at + 2] & 7) << 2 | r[at + 3] >> 6, r[at + 3] & 0x1F,
+    };
 
     public static async Task BardsTale()
     {
@@ -311,13 +332,13 @@ internal static class GameChecks
         var (session, memory) = Fake.Session(game);
         var ram = memory.Ram;
 
-        Check.That((await game.Actions[0].Run(session, default)).Contains("No party"), "no party loaded yet");
+        Check.That((await game.Actions[0].Run(session, default)).Contains("no one"), "no party loaded yet");
 
         // Populate two active slots at $CB80 and $CC00
-        int s1 = BardsTaleGame.PartySlot1Base;
-        int s2 = BardsTaleGame.PartySlot1Base + BardsTaleGame.SlotStride;
+        int s1 = BardsTaleGame.Record(0);
+        int s2 = BardsTaleGame.Record(1);
         ram[s1] = 0xC8;
-        ram[s1 + 0x30] = 0x00; ram[s1 + 0x31] = 50;
+        ram[s1 + 0x30] = 0x01; ram[s1 + 0x31] = 50;
         ram[s1 + 0x32] = 0x00; ram[s1 + 0x33] = 10;
         ram[s1 + 0x34] = 0x00; ram[s1 + 0x35] = 40;
         ram[s1 + 0x36] = 0x00; ram[s1 + 0x37] = 5;
@@ -326,17 +347,22 @@ internal static class GameChecks
         ram[s2 + 0x30] = 0x01; ram[s2 + 0x31] = 0x00;
 
         string heal = await game.Actions[0].Run(session, default);
-        Check.That(heal.Contains("2 party") && ram[s1 + 0x3E] == 0 && ram[s1 + 0x33] == 50 && ram[s1 + 0x37] == 40 && ram[s2 + 0x32] == 1, "heal and cure party");
+        Check.That(heal.Contains("2 member") && ram[s1 + 0x3E] == 0 && game.Field("hits1").Read(ram) == 306 && game.Field("sp1").Read(ram) == 40 && game.Field("hits2").Read(ram) == 256,
+            "heal and cure party, with hits high byte first");
 
         await game.Actions[1].Run(session, default);
-        Check.That(ram[s1 + 0x30] == 0x27 && ram[s1 + 0x31] == 0x0F && ram[s1 + 0x32] == 0x27 && ram[s1 + 0x33] == 0x0F && ram[s1 + 0x36] == 0x27 && ram[s1 + 0x37] == 0x0F, "9999 hits and sppt");
+        Check.That(ram[s1 + 0x30] == 0x27 && ram[s1 + 0x31] == 0x0F && game.Field("hits1").Read(ram) == 9_999 && game.Field("sp1").Read(ram) == 9_999, "9999 hits and sppt");
 
         await game.Actions[2].Run(session, default);
-        Check.Equal(1_000_000L, game.Field("s1_gold").Read(ram), "1,000,000 gold");
-        Check.Equal(1_000_000L, game.Field("s1_xp").Read(ram), "1,000,000 xp");
+        Check.Equal(1_000_000L, game.Field("gold").Read(ram), "1,000,000 gold");
+        Check.Equal(1_000_000L, game.Field("xp2").Read(ram), "1,000,000 xp");
 
+        // La Fanta's bytes from the disk, and what the game's own sheet showed for them.
+        Check.That(BardsTaleAttributes(new byte[] { 0x7C, 0x0E, 0x73, 0xD3 }, 0).SequenceEqual(new[] { 15, 16, 14, 14, 15, 19 }), "attributes unpack as the game's own sheet shows them");
+        new byte[] { 0x7C, 0x2E, 0x73, 0xD3 }.CopyTo(ram, s1 + 0x10);
         await game.Actions[3].Run(session, default);
-        Check.That(ram[s1 + 0x10] == 0x94 && ram[s1 + 0x11] == 0xA5 && ram[s1 + 0x12] == 0x29 && ram[s1 + 0x13] == 0x40 && ram[s1 + 0x40] == 7 && ram[s1 + 0x43] == 7, "stats 18 and spell schools 7");
+        Check.That(BardsTaleAttributes(ram, s1 + 0x10).SequenceEqual(new[] { 18, 18, 18, 18, 18, 19 }) && (ram[s1 + 0x11] & 0x20) != 0 && ram[s1 + 0x40] == 7 && ram[s1 + 0x43] == 7,
+            "attributes 18, starting hits and the spare bit kept, spell levels 7: " + Convert.ToHexString(ram, s1 + 0x10, 4));
 
         memory.Broken = true;
         Check.That((await game.Actions[0].Run(session, default)).Contains("no longer"), "notices game stopped");

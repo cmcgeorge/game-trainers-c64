@@ -8,8 +8,8 @@ Windows trainers for Commodore 64 games running in the [VICE](https://vice-emu.s
 | **Phantoms of the Asteroid** (Mastertronic, 1985) | Unlimited fuel, oxygen and energy, harmless energy beams, a live map of the whole asteroid, click to teleport |
 | **Raid Over Moscow** (Access Software, 1984) | Unlimited aircraft, men and discs, stopped countdown, no hangar crashes, jump to any stage |
 | **Kung-Fu Master** (Data East / US Gold, 1985) | Unlimited lives and energy, frozen stage clock, one-hit kills for enemies and bosses, jump to any floor |
-| **Master of Magic** (Mastertronic, 1985) | Unlimited body and mind, one-hit kills, frozen clock, empower stats, claim the Amulet of Immortality or teleport to it |
-| **The Bard's Tale** (Interplay / Electronic Arts, 1985) | Party invulnerability, unlimited spell points, free shopping, one-hit kills, heal and cure, 9,999 hits/mana, 1,000,000 gold/XP and max stats/spells |
+| **Master of Magic** (Mastertronic, 1985) | Unlimited body and mind, one-hit kills, frozen clock, empower stats, claim the Amulet of Immortality, teleport to it or to the pedestal, and finish the quest |
+| **The Bard's Tale** (Interplay / Electronic Arts, 1985) | Party invulnerability, unlimited spell points, free shopping, one-hit kills, heal and cure, every member's hits, spell points and experience, 9,999 hits and spell points, 1,000,000 gold and experience, every attribute 18 and every spell level 7 |
 | **Kane** (Mastertronic, 1986) | Unlimited lives, arrows and bullets, stopped ride clock, leave one bad guy in the gunfight, finish the ride |
 | **Karateka** (Brøderbund, 1984) | Unlimited energy, opponents can't recover, one-hit kills, the palace gate can't fall on you |
 | **The Movie Monster Game** (Epyx, 1986) | Unlimited endurance and special actions, full endurance, count the film's objective as met |
@@ -48,6 +48,7 @@ Other options: `-Test` runs the checks, `-Publish` makes a program you can copy 
 - **Rooms** (Jet Set Willy only) lists every room and the items left in it. Go takes Willy there, onto a floor out of the guardians' reach where the room has one.
 - **Map** (Centauri Alliance) shows the map the party is on: walls, doors, events, teleports, hazards and the squares where a fight can start. Click a square to go there.
 - **Help** explains the controls and what each game expects of you.
+- **Keep on top**, in the corner of the title bar, keeps the trainer in front of VICE while you play.
 
 If you reset the C64 or load something else, the trainer stops writing at once. Load the game again and it reconnects, with your switches and frozen values back in place. To undo a cheat, switch it off before closing the trainer: closing it leaves the game as it is.
 

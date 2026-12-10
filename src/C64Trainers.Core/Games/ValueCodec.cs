@@ -2,8 +2,8 @@ namespace C64Trainers.Core.Games;
 
 /// <summary>
 /// Converts between a number and the way a game stores it. C64 games rarely store a score as a plain integer:
-/// the forms here are packed decimal in both byte orders, and one digit per byte, either as a number or as the
-/// character that prints it.
+/// the forms here are packed decimal and 16-bit words in both byte orders, and one digit per byte, either as a
+/// number or as the character that prints it.
 /// </summary>
 public abstract class ValueCodec
 {
@@ -34,6 +34,9 @@ public abstract class ValueCodec
     /// <summary>A 16-bit value, low byte first, as the 6502 stores addresses.</summary>
     public static ValueCodec Word { get; } = new BinaryCodec(2);
 
+    /// <summary>A 16-bit value, high byte first, as some games keep their numbers.</summary>
+    public static ValueCodec WordHighFirst { get; } = new BinaryCodec(2, highFirst: true);
+
     /// <summary>Packed decimal with the most significant pair of digits first.</summary>
     public static ValueCodec BcdHighFirst(int bytes) => new BcdCodec(bytes, highFirst: true);
 
@@ -46,7 +49,7 @@ public abstract class ValueCodec
     /// <summary>One decimal digit per byte, held as its character code ('0' is $30), most significant first.</summary>
     public static ValueCodec CharDigits(int count) => new DigitCodec(count, (byte)'0');
 
-    private sealed class BinaryCodec(int length) : ValueCodec
+    private sealed class BinaryCodec(int length, bool highFirst = false) : ValueCodec
     {
         public override int Length => length;
         public override long Capacity => (1L << (8 * length)) - 1;
@@ -54,13 +57,13 @@ public abstract class ValueCodec
         public override long? Decode(ReadOnlySpan<byte> bytes)
         {
             long value = 0;
-            for (int i = length - 1; i >= 0; i--) value = value << 8 | bytes[i];
+            for (int i = length - 1; i >= 0; i--) value = value << 8 | bytes[highFirst ? length - 1 - i : i];
             return value;
         }
 
         protected override void EncodeCore(long value, Span<byte> bytes)
         {
-            for (int i = 0; i < length; i++, value >>= 8) bytes[i] = (byte)value;
+            for (int i = 0; i < length; i++, value >>= 8) bytes[highFirst ? length - 1 - i : i] = (byte)value;
         }
     }
 

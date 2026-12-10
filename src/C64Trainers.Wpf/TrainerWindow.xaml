@@ -9,7 +9,13 @@
     <DockPanel Background="{StaticResource Page}" TextElement.Foreground="{StaticResource Ink}">
         <Border DockPanel.Dock="Top" Background="{StaticResource C64Blue}" Padding="18,12">
             <DockPanel>
-                <TextBlock x:Name="PortText" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{StaticResource C64Light}" />
+                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="PortText" HorizontalAlignment="Right" Foreground="{StaticResource C64Light}" />
+                    <CheckBox Content="Keep on top" Margin="0,6,0,0" HorizontalAlignment="Right" Foreground="{StaticResource C64Light}"
+                              IsChecked="{Binding Topmost, RelativeSource={RelativeSource AncestorType=Window}}"
+                              ToolTip="Keep this window in front of VICE, so you can watch the values while you play."
+                              AutomationProperties.AutomationId="keep-on-top" />
+                </StackPanel>
                 <StackPanel>
                     <TextBlock Text="{Binding Game.Name}" FontSize="21" FontWeight="SemiBold" Foreground="White" />
                     <TextBlock Text="{Binding Game.Origin}" Foreground="{StaticResource C64Light}" />

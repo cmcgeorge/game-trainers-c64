@@ -17,15 +17,23 @@ Screen memory is at `$4400`. The top status panel prints `SCORE`, `PLAYER` and `
 | `$0532`-`$0534` | Player 2 score | packed decimal, low pair first |
 | `$053B`-`$053D` | High score | packed decimal, low pair first |
 | `$0542` | Active floor (`1`-`5`) | byte |
-| `$0543` | Player 1 saved floor (`1`-`5`) | byte |
+| `$0543`, `$0544` | Player 1's and player 2's floor, which `$83FB` copies to `$0542` when a life starts (`1`-`5`) | byte |
 | `$0545` | Thomas's energy (`16` is a full bar; the bar painter at `$ADD2` accepts up to `36`) | byte |
 | `$0546`-`$054A` | Entity energy slots (`$0545,X` for `X = 1..5`) | bytes |
 | `$0551` | Player 1 remaining lives (starts at `2`) | byte |
 | `$0554` | Active boss entity slot (`1`-`5`, or `$FF` when no boss is fighting) | byte |
 | `$0562` | Game mode: `0` paused, `1` attract demo, `2` options menu, `3` playing | byte |
-| `$056B` | Difficulty level (`1`-`5`) | byte |
+| `$056B` | Difficulty level (`1`-`5`), which is also the starting floor: a new game copies it to `$0543` and `$0544` (`$858F`) | byte |
 
 One quirk of the stage timer: `$AC58` loads the high byte `$052C` and tests `BPL $AC65` so that a borrow below `0000` (which wraps `$052C` to `$99`) is caught and clamped to zero. Any value of `8000` or higher sets bit 7 of `$052C` and is immediately zeroed by that check, so the maximum valid timer value is `7999`.
+
+## Starting a game
+
+Any key during the demonstration opens the options screen (mode `2`). Return accepts one player (Space changes it), the difficulty is typed as a digit from 1 to 5 and Return, and Return on "Start Game" begins. Started at difficulty 3, the game began on floor 3. The screen also lists F1 (quit to the demonstration), F5 (sound) and F7 (pause), and Space switches between punches and kicks during play.
+
+## Floor select
+
+The trainer's floor buttons write the floor to both `$0542` and `$0543`. The floor being played doesn't change at once; the next life starts on the new one, because `$83FB` loads `$0542` from `$0543`. Set to floor 2 with the clock nearly out, Thomas came back facing right at the far end of floor 2, with 2F lit on the panel; without it he came back on floor 1. Climbing the stairs instead runs `$B28A`, which adds one to both.
 
 ## Patches
 
