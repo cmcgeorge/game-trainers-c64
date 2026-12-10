@@ -11,7 +11,7 @@ C#/WPF live-memory trainers for Commodore 64 games under VICE. Windows only, x64
 | `src/C64Trainers.Wpf` | The one window every trainer uses, its view models and theme |
 | `src/<Game>Trainer` | `Game/` holds everything known about the game; `Program.cs` opens the window |
 | `test/FormatCheck` | Headless checks |
-| `docs` | One reverse-engineering document per game |
+| `docs` | One reverse-engineering document per game, and a strategy guide or clue book (PDF) for playing it |
 | `scripts` | Python helpers for VICE binary monitor access, 6502 disassembly, live-memory reading, automated trainer verification, and gameplay recording |
 
 Dot-folders are git-ignored and must stay that way: `.game` (copyrighted disk images), `.data` (memory dumps, which contain game code), `.tools` (a portable VICE), `.docs` (scratch notes).
@@ -48,6 +48,8 @@ Driving VICE from a script:
 - VICE's remote text monitor (`-remotemonitor`, a second port) has `attach "file" 8`, which swaps disks with no hotkey. Wait for the game's load to finish first: a loader reads whatever disk is in the drive.
 - A checkpoint on the game's print-a-character routine logs everything it says, which is quicker than reading a bitmap screen. Don't post keys while it is logging: they are lost while the emulation is stopped.
 - A game that waits for a key can often be made to act by writing keys into its own key buffer, as Centauri Alliance's trainer does to redraw after moving the party.
+- A posted key carries no shift state, so VICE's default symbolic keymap can't be sent shifted characters such as `*`. Set `KeymapIndex` to 1 (positional) and post the key where the C64 has it: `*` is the PC's `]`.
+- The Bard's Tale reads its menus through the KERNAL, so the monitor's keyboard command works there, but its name prompt and street commands read the hardware and need posted keys.
 - A crack's own cheat menu is a free map. Answer every question both ways, play to the same point, and compare memory: the bytes that differ in code are the crack's patches.
 
 ## Build and test
