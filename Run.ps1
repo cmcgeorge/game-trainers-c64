@@ -56,6 +56,7 @@ $trainers = @(
     [pscustomobject]@{ Name = 'Transformers';              Project = 'TransformersTrainer';          Port = 2; Disk = 'Transformers.d64' }
     [pscustomobject]@{ Name = 'Jet Set Willy';             Project = 'JetSetWillyTrainer';           Port = 2; Disk = 'JETSETW1.T64' }
     [pscustomobject]@{ Name = 'Centauri Alliance';         Project = 'CentauriAllianceTrainer';      Port = 0; Disk = 'caboot.d64' }
+    [pscustomobject]@{ Name = 'Killed Until Dead';         Project = 'KilledUntilDeadTrainer';       Port = 2; Disk = 'Killed_Until_Dead_1986_Accolade_cr_EMU.d64' }
 )
 
 function Show-Menu {

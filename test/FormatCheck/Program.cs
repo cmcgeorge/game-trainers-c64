@@ -14,6 +14,7 @@ using JetSetWillyTrainer;
 using JetSetWillyTrainer.Game;
 using KaneTrainer.Game;
 using KaratekaTrainer.Game;
+using KilledUntilDeadTrainer.Game;
 using KungFuMasterTrainer.Game;
 using MasterOfMagicTrainer.Game;
 using MovieMonsterTrainer.Game;
@@ -47,6 +48,7 @@ internal static class Program
         Group("Transformers", () => Task.Run(GameChecks.Transformers).GetAwaiter().GetResult());
         Group("Jet Set Willy", () => Task.Run(GameChecks.JetSetWilly).GetAwaiter().GetResult());
         Group("Centauri Alliance", () => Task.Run(GameChecks.CentauriAlliance).GetAwaiter().GetResult());
+        Group("Killed Until Dead", () => Task.Run(GameChecks.KilledUntilDead).GetAwaiter().GetResult());
         Group("Windows", Windows);
         Group("Memory dumps", Dumps);
         Console.WriteLine($"{Check.Passed} passed, {Check.Failed} failed");
@@ -259,6 +261,7 @@ internal static class Program
             ("ca_hq.bin", CentauriAllianceGame.Definition, new[] { ("life1", 22L), ("psi7", 22), ("life8", 0), ("credits", 4000), ("north", 10), ("east", 6), ("facing", 0), ("port", 0) }, new[] { ("onehit", PatchState.Unknown) }),
             ("ca_luna.bin", CentauriAllianceGame.Definition, new[] { ("life2", 26L), ("psi3", 17), ("credits", 4000), ("north", 9), ("east", 6), ("facing", 2), ("port", 0) }, new[] { ("onehit", PatchState.Unknown) }),
             ("ca_combat.bin", CentauriAllianceGame.Definition, new[] { ("life4", 24L), ("psi6", 19), ("north", 6), ("east", 11), ("facing", 1) }, new[] { ("encounters", PatchState.Unknown) }),
+            ("killeduntildead_play.bin", KilledUntilDeadGame.Definition, new[] { ("halfhour", 0L), ("cooperation", 0), ("killer1", 3), ("victim1", 0), ("weapon1", 4), ("room1", 4), ("killer2", 3), ("victim2", 0) }, none),
         })
         {
             string path = folder is null ? file : Path.Combine(folder, file);

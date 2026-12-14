@@ -6,6 +6,7 @@ using GhostbustersTrainer.Game;
 using JetSetWillyTrainer.Game;
 using KaneTrainer.Game;
 using KaratekaTrainer.Game;
+using KilledUntilDeadTrainer.Game;
 using KungFuMasterTrainer.Game;
 using MasterOfMagicTrainer.Game;
 using MovieMonsterTrainer.Game;
@@ -32,6 +33,7 @@ internal static class GameChecks
         TransformersGame.Definition,
         JetSetWillyGame.Definition,
         CentauriAllianceGame.Definition,
+        KilledUntilDeadGame.Definition,
     };
 
     /// <summary>Rules every definition must obey.</summary>
@@ -672,5 +674,44 @@ internal static class GameChecks
 
         memory.Broken = true;
         Check.That((await heal.Run(session, default)).Contains("no longer") && (await PartyMover.GoTo(session, 1, 1, default) ?? "").Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task KilledUntilDead()
+    {
+        var game = KilledUntilDeadGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction rewind = game.Actions[0], unlock = game.Actions[1], reveal = game.Actions[2];
+
+        Check.That(game.Field("halfhour").Show(0) == "12:00 PM (0)" && game.Field("halfhour").Show(13) == "6:30 PM (13)"
+            && game.Field("killer1").Show(3) == "Sydney Meanstreet" && game.Field("weapon1").Show(4) == "Bomb" && game.Field("room1").Show(8) == "Patio", "half-hour slots and plot bytes are formatted");
+        Check.That((await rewind.Run(session, default)).Contains("Start a mystery") && (await unlock.Run(session, default)).Contains("Start a mystery"), "actions wait for a case to load");
+
+        // Load a mystery header: Sydney Meanstreet (3) plans to murder Agatha Maypole (0) with a Bomb (4) in the Patio (8).
+        (ram[KilledUntilDeadGame.CaseLoadedPointer], ram[KilledUntilDeadGame.CaseLoadedPointer + 1]) = (0xE8, 0xA7);
+        new byte[] { 3, 0, 4, 8, 24, 3, 0, 4, 8 }.CopyTo(ram, KilledUntilDeadGame.PrimaryPlotAddress);
+        "04:45"u8.CopyTo(ram.AsSpan(KilledUntilDeadGame.ClockTextAddress));
+        (ram[KilledUntilDeadGame.HalfHourAddress], ram[KilledUntilDeadGame.SecondCounterAddress], ram[KilledUntilDeadGame.DeadlineAddress]) = (9, 1, 0x3F);
+
+        Check.That((await rewind.Run(session, default)).Contains("12:00 PM")
+            && ram.AsSpan(KilledUntilDeadGame.ClockTextAddress, 5).SequenceEqual("12:00"u8)
+            && ram[KilledUntilDeadGame.HalfHourAddress] == 0
+            && ram[KilledUntilDeadGame.SecondCounterAddress] == 0
+            && ram[KilledUntilDeadGame.DeadlineAddress] == 0, "rewind resets clock text, half-hour slot and deadline");
+
+        new byte[] { 5, 5, 5, 5, 5, 5, 5, 5, 5 }.CopyTo(ram, KilledUntilDeadGame.AlarmCooldownAddress);
+        Check.That((await unlock.Run(session, default)).Contains("unlocked")
+            && ram.AsSpan(KilledUntilDeadGame.PasswordStateAddress, 5).IndexOfAnyExcept((byte)0xFF) < 0
+            && ram.AsSpan(KilledUntilDeadGame.AlarmCooldownAddress, 9).IndexOfAnyExcept((byte)0) < 0
+            && ram[KilledUntilDeadGame.CooperationAddress] == 5, "unlock opens phones, clears alarms and raises cooperation");
+
+        string solved = await reveal.Run(session, default);
+        Check.That(solved.Contains("Sydney Meanstreet") && solved.Contains("Agatha Maypole") && solved.Contains("Bomb") && solved.Contains("Patio"), "reveal reports the single-plot solution: " + solved);
+        new byte[] { 1, 2, 0, 5 }.CopyTo(ram, KilledUntilDeadGame.SecondaryPlotAddress);
+        solved = await reveal.Run(session, default);
+        Check.That(solved.Contains("Primary plot") && solved.Contains("Secondary plot") && solved.Contains("Lord Peter Flimsey"), "reveal reports both plots when they differ: " + solved);
+
+        memory.Broken = true;
+        Check.That((await rewind.Run(session, default)).Contains("no longer") && (await unlock.Run(session, default)).Contains("no longer") && (await reveal.Run(session, default)).Contains("no longer"), "notices that the game has gone");
     }
 }
