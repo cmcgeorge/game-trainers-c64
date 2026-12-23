@@ -3,14 +3,18 @@ using CentauriAllianceTrainer.Game;
 using C64Trainers.Core.Games;
 using C64Trainers.Core.Memory;
 using GhostbustersTrainer.Game;
+using GhostsNGoblinsTrainer.Game;
 using JetSetWillyTrainer.Game;
 using KaneTrainer.Game;
+using KarateChampTrainer.Game;
 using KaratekaTrainer.Game;
 using KilledUntilDeadTrainer.Game;
 using KungFuMasterTrainer.Game;
+using LastNinjaTrainer.Game;
 using MasterOfMagicTrainer.Game;
 using MovieMonsterTrainer.Game;
 using PhantomsOfTheAsteroidTrainer.Game;
+using PitstopIITrainer.Game;
 using RaidOverMoscowTrainer.Game;
 using TransformersTrainer.Game;
 
@@ -34,6 +38,10 @@ internal static class GameChecks
         JetSetWillyGame.Definition,
         CentauriAllianceGame.Definition,
         KilledUntilDeadGame.Definition,
+        GhostsNGoblinsGame.Definition,
+        KarateChampGame.Definition,
+        PitstopIIGame.Definition,
+        LastNinjaGame.Definition,
     };
 
     /// <summary>Rules every definition must obey.</summary>
@@ -713,5 +721,79 @@ internal static class GameChecks
 
         memory.Broken = true;
         Check.That((await rewind.Run(session, default)).Contains("no longer") && (await unlock.Run(session, default)).Contains("no longer") && (await reveal.Run(session, default)).Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task GhostsNGoblins()
+    {
+        var game = GhostsNGoblinsGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction armour = game.Actions[0], clock = game.Actions[1], dagger = game.Actions[2], cross = game.Actions[3];
+
+        var clockField = game.Field("clock");
+        Check.That(clockField.Clamp(375) == 359 && clockField.Show(258) == "2:58", "clock clamps seconds and formats mss");
+
+        ram[GhostsNGoblinsGame.ArmourAddress] = 0x80;
+        Check.That((await armour.Run(session, default)).Contains("restored") && ram[GhostsNGoblinsGame.ArmourAddress] == GhostsNGoblinsGame.SteelArmour, "restore steel armour");
+        Check.That((await clock.Run(session, default)).Contains("3:00") && ram[0x359B] == 0x03 && ram[0x359C] == 0x00, "reset stage clock to 3:00");
+        Check.That((await dagger.Run(session, default)).Contains("dagger") && ram[0x3528] == 3, "equip dagger");
+        Check.That((await cross.Run(session, default)).Contains("cross") && ram[0x3528] == 5, "equip cross");
+
+        memory.Broken = true;
+        Check.That((await armour.Run(session, default)).Contains("no longer") && (await clock.Run(session, default)).Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task KarateChamp()
+    {
+        var game = KarateChampGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction win = game.Actions[0], clock = game.Actions[1];
+
+        (ram[0x40C2], ram[0x40C3]) = (1, 3);
+        Check.That((await win.Run(session, default)).Contains("4 half-points") && ram[0x40C2] == 4 && ram[0x40C3] == 0, "win round awards 4 half-points and clears opponent");
+        Check.That((await clock.Run(session, default)).Contains("30") && ram[0x40BC] == 0x30, "reset round clock to 30");
+
+        memory.Broken = true;
+        Check.That((await win.Run(session, default)).Contains("no longer") && (await clock.Run(session, default)).Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task PitstopII()
+    {
+        var game = PitstopIIGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction service = game.Actions[0], drain = game.Actions[1], finalLap = game.Actions[2];
+
+        (ram[0x039A], ram[0x0380], ram[0x0382], ram[0x0384], ram[0x0386]) = (12, 5, 6, 4, 3);
+        Check.That((await service.Run(session, default)).Contains("72") && ram[0x039A] == 72
+            && ram[0x0380] == 0 && ram[0x0382] == 0 && ram[0x0384] == 0 && ram[0x0386] == 0, "full pit service refills fuel and refreshes tyres");
+
+        ram[0x039B] = 60;
+        Check.That((await drain.Run(session, default)).Contains("drained") && ram[0x039B] == 0, "drain opponent fuel");
+
+        ram[0x0078] = 123;
+        Check.That((await finalLap.Run(session, default)).Contains("Start a race"), "final lap refused before race starts");
+        (ram[0x0078], ram[0x61EE]) = (6, 1);
+        Check.That((await finalLap.Run(session, default)).Contains("5 of 6") && ram[0x61EE] == 5, "advance to final lap");
+
+        memory.Broken = true;
+        Check.That((await service.Run(session, default)).Contains("no longer") && (await finalLap.Run(session, default)).Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task LastNinja()
+    {
+        var game = LastNinjaGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction heal = game.Actions[0], defeat = game.Actions[1], stock = game.Actions[2];
+
+        (ram[0x00C8], ram[LastNinjaGame.EnergyTargetAddress]) = (10, 10);
+        Check.That((await heal.Run(session, default)).Contains("32") && ram[0x00C8] == 32 && ram[LastNinjaGame.EnergyTargetAddress] == 32, "refill health and target bar");
+        Check.That((await defeat.Run(session, default)).Contains("defeated") && ram[0x02B9] == 32, "defeat current guard");
+        Check.That((await stock.Run(session, default)).Contains("99") && ram[0x03FA] == 99 && ram[0x03FB] == 99, "stock shurikens and smoke bombs");
+
+        memory.Broken = true;
+        Check.That((await heal.Run(session, default)).Contains("no longer") && (await defeat.Run(session, default)).Contains("no longer"), "notices that the game has gone");
     }
 }

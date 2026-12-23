@@ -17,6 +17,10 @@ Windows trainers for Commodore 64 games running in the [VICE](https://vice-emu.s
 | **Jet Set Willy** (Software Projects, 1985) | Unlimited lives, harmless guardians, hazards and falls, stopped clock, send Maria to bed, and every room listed with the items left in it and a button to go there |
 | **Centauri Alliance** (Brøderbund, 1990) | A party that can't be hurt, unlimited PSI and ammunition, one-hit kills, free shopping and training, no random encounters, heal and revive, credits, training at once, and a live map of every square with a click to go there |
 | **Killed Until Dead** (Accolade, 1986) | Frozen mansion clock, all phone passwords pass, suspects always answer honestly, bedroom break-in trivia alarms disarmed, live clock and phone timers, and the case's murder plots |
+| **Ghosts 'n Goblins** (Elite Systems, 1986) | Unlimited lives, invincibility, keep steel armour, frozen stage clock, keep current weapon, restore armour, equip dagger or cross |
+| **Karate Champ** (Data East, 1985) | Stopped round clock, opponent can't score, one-hit round wins, win current round at once |
+| **Pitstop II** (Epyx, 1984) | Unlimited fuel, tyres never wear or burst, no fuel tank explosion in the pits, no car collisions, frozen race clock, full pit service, drain opponent's fuel, advance to final lap |
+| **The Last Ninja** (System 3, 1987) | Unlimited lives and health, one-hit kills, refill health, defeat current guard, stock 99 shurikens and smoke bombs |
 
 Every trainer also lets you change and freeze values such as score, money and time.
 
@@ -73,6 +77,10 @@ The trainers were written for, and tested with, these disk and tape images:
 | Jet Set Willy | `JETSETW1.T64` (Commo Bam `+3`) | `5e40ca0d` |
 | Centauri Alliance | `caboot.d64` (Hotline), with `carost1.d64` to `carost5.d64` | `1eaa2276` (boot) |
 | Killed Until Dead | `Killed_Until_Dead_1986_Accolade_cr_EMU.d64` (The Ignorance) | `cb06f884` |
+| Ghosts 'n Goblins | `GHOSTNG1.D64` (Remember `+7`) | `49d2f846` |
+| Karate Champ | `KARATECH.D64` (Cyberpunx `+1`) | `4d86626d` |
+| Pitstop II | `PITSTOP2.T64` (Remember `+4`) | `ca03f659` |
+| The Last Ninja | `LNINJA1A.D64` to `LNINJA1D.D64` | `62944c42` (side A) |
 
 Other releases may well work, because the trainers look for the game's code rather than for a file. If a trainer doesn't recognise a version it stays on "Waiting", and if it meets unfamiliar code it leaves that code alone.
 
@@ -92,6 +100,6 @@ Other releases may well work, because the trainers look for the game's code rath
 
 ## More
 
-- [docs/Ghostbusters.md](docs/Ghostbusters.md), [docs/PhantomsOfTheAsteroid.md](docs/PhantomsOfTheAsteroid.md), [docs/RaidOverMoscow.md](docs/RaidOverMoscow.md), [docs/KungFuMaster.md](docs/KungFuMaster.md), [docs/MasterOfMagic.md](docs/MasterOfMagic.md), [docs/BardsTale.md](docs/BardsTale.md), [docs/Kane.md](docs/Kane.md), [docs/Karateka.md](docs/Karateka.md), [docs/MovieMonster.md](docs/MovieMonster.md), [docs/Transformers.md](docs/Transformers.md), [docs/JetSetWilly.md](docs/JetSetWilly.md), [docs/CentauriAlliance.md](docs/CentauriAlliance.md) and [docs/KilledUntilDead.md](docs/KilledUntilDead.md) explain how each game works inside and how that was established.
-- Strategy guides and clue books for playing without a trainer, with maps drawn from the games' own data and each game's built-in cheats: [Ghostbusters](docs/Ghostbusters_Guide.pdf), [Phantoms of the Asteroid](docs/PhantomsOfTheAsteroid_Guide.pdf), [Raid Over Moscow](docs/RaidOverMoscow_Guide.pdf), [Kung-Fu Master](docs/KungFuMaster_Guide.pdf), [Master of Magic](docs/MasterOfMagic_Guide.pdf), [The Bard's Tale](docs/BardsTale_ClueBook.pdf), [Kane](docs/Kane_Guide.pdf), [Karateka](docs/Karateka_Guide.pdf), [The Movie Monster Game](docs/MovieMonster_Guide.pdf), [Transformers](docs/Transformers_Guide.pdf), [Jet Set Willy](docs/JetSetWilly_Guide.pdf), [Centauri Alliance](docs/CentauriAlliance_ClueBook.pdf) and [Killed Until Dead](docs/KilledUntilDead_Guide.pdf).
+- [docs/Ghostbusters.md](docs/Ghostbusters.md), [docs/PhantomsOfTheAsteroid.md](docs/PhantomsOfTheAsteroid.md), [docs/RaidOverMoscow.md](docs/RaidOverMoscow.md), [docs/KungFuMaster.md](docs/KungFuMaster.md), [docs/MasterOfMagic.md](docs/MasterOfMagic.md), [docs/BardsTale.md](docs/BardsTale.md), [docs/Kane.md](docs/Kane.md), [docs/Karateka.md](docs/Karateka.md), [docs/MovieMonster.md](docs/MovieMonster.md), [docs/Transformers.md](docs/Transformers.md), [docs/JetSetWilly.md](docs/JetSetWilly.md), [docs/CentauriAlliance.md](docs/CentauriAlliance.md), [docs/KilledUntilDead.md](docs/KilledUntilDead.md), [docs/GhostsNGoblins.md](docs/GhostsNGoblins.md), [docs/KarateChamp.md](docs/KarateChamp.md), [docs/PitstopII.md](docs/PitstopII.md) and [docs/LastNinja.md](docs/LastNinja.md) explain how each game works inside and how that was established.
+- Strategy guides and clue books for playing without a trainer, with maps drawn from the games' own data and each game's built-in cheats: [Ghostbusters](docs/Ghostbusters_Guide.pdf), [Phantoms of the Asteroid](docs/PhantomsOfTheAsteroid_Guide.pdf), [Raid Over Moscow](docs/RaidOverMoscow_Guide.pdf), [Kung-Fu Master](docs/KungFuMaster_Guide.pdf), [Master of Magic](docs/MasterOfMagic_Guide.pdf), [The Bard's Tale](docs/BardsTale_ClueBook.pdf), [Kane](docs/Kane_Guide.pdf), [Karateka](docs/Karateka_Guide.pdf), [The Movie Monster Game](docs/MovieMonster_Guide.pdf), [Transformers](docs/Transformers_Guide.pdf), [Jet Set Willy](docs/JetSetWilly_Guide.pdf), [Centauri Alliance](docs/CentauriAlliance_ClueBook.pdf), [Killed Until Dead](docs/KilledUntilDead_Guide.pdf), [Ghosts 'n Goblins](docs/GhostsNGoblins_Guide.pdf), [Karate Champ](docs/KarateChamp_Guide.pdf), [Pitstop II](docs/PitstopII_Guide.pdf) and [The Last Ninja](docs/LastNinja_Guide.pdf).
 - [AGENTS.md](AGENTS.md) explains the code and how to add a game.

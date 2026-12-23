@@ -18,5 +18,9 @@
     <ProjectReference Include="..\..\src\JetSetWillyTrainer\JetSetWillyTrainer.csproj" />
     <ProjectReference Include="..\..\src\CentauriAllianceTrainer\CentauriAllianceTrainer.csproj" />
     <ProjectReference Include="..\..\src\KilledUntilDeadTrainer\KilledUntilDeadTrainer.csproj" />
+    <ProjectReference Include="..\..\src\GhostsNGoblinsTrainer\GhostsNGoblinsTrainer.csproj" />
+    <ProjectReference Include="..\..\src\KarateChampTrainer\KarateChampTrainer.csproj" />
+    <ProjectReference Include="..\..\src\PitstopIITrainer\PitstopIITrainer.csproj" />
+    <ProjectReference Include="..\..\src\LastNinjaTrainer\LastNinjaTrainer.csproj" />
   </ItemGroup>
 </Project>

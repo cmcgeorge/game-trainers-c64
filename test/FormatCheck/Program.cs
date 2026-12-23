@@ -10,16 +10,20 @@ using C64Trainers.Wpf;
 using CentauriAllianceTrainer;
 using CentauriAllianceTrainer.Game;
 using GhostbustersTrainer.Game;
+using GhostsNGoblinsTrainer.Game;
 using JetSetWillyTrainer;
 using JetSetWillyTrainer.Game;
 using KaneTrainer.Game;
+using KarateChampTrainer.Game;
 using KaratekaTrainer.Game;
 using KilledUntilDeadTrainer.Game;
 using KungFuMasterTrainer.Game;
+using LastNinjaTrainer.Game;
 using MasterOfMagicTrainer.Game;
 using MovieMonsterTrainer.Game;
 using PhantomsOfTheAsteroidTrainer;
 using PhantomsOfTheAsteroidTrainer.Game;
+using PitstopIITrainer.Game;
 using RaidOverMoscowTrainer.Game;
 using TransformersTrainer.Game;
 
@@ -49,6 +53,10 @@ internal static class Program
         Group("Jet Set Willy", () => Task.Run(GameChecks.JetSetWilly).GetAwaiter().GetResult());
         Group("Centauri Alliance", () => Task.Run(GameChecks.CentauriAlliance).GetAwaiter().GetResult());
         Group("Killed Until Dead", () => Task.Run(GameChecks.KilledUntilDead).GetAwaiter().GetResult());
+        Group("Ghosts 'n Goblins", () => Task.Run(GameChecks.GhostsNGoblins).GetAwaiter().GetResult());
+        Group("Karate Champ", () => Task.Run(GameChecks.KarateChamp).GetAwaiter().GetResult());
+        Group("Pitstop II", () => Task.Run(GameChecks.PitstopII).GetAwaiter().GetResult());
+        Group("The Last Ninja", () => Task.Run(GameChecks.LastNinja).GetAwaiter().GetResult());
         Group("Windows", Windows);
         Group("Memory dumps", Dumps);
         Console.WriteLine($"{Check.Passed} passed, {Check.Failed} failed");
@@ -262,6 +270,17 @@ internal static class Program
             ("ca_luna.bin", CentauriAllianceGame.Definition, new[] { ("life2", 26L), ("psi3", 17), ("credits", 4000), ("north", 9), ("east", 6), ("facing", 2), ("port", 0) }, new[] { ("onehit", PatchState.Unknown) }),
             ("ca_combat.bin", CentauriAllianceGame.Definition, new[] { ("life4", 24L), ("psi6", 19), ("north", 6), ("east", 11), ("facing", 1) }, new[] { ("encounters", PatchState.Unknown) }),
             ("killeduntildead_play.bin", KilledUntilDeadGame.Definition, new[] { ("halfhour", 0L), ("cooperation", 0), ("killer1", 3), ("victim1", 0), ("weapon1", 4), ("room1", 4), ("killer2", 3), ("victim2", 0) }, none),
+            ("gng_title.bin", GhostsNGoblinsGame.Definition, new[] { ("high", 5_000L) }, none),
+            ("gng_play.bin", GhostsNGoblinsGame.Definition, new[] { ("score", 0L), ("high", 5_000), ("lives", 5), ("clock", 258), ("weapon", 1), ("stage", 0) }, none),
+            ("gng_play_yyy.bin", GhostsNGoblinsGame.Definition, new[] { ("lives", 5L), ("weapon", 1) }, new[] { ("lives", PatchState.On), ("invincible", PatchState.On), ("clock", PatchState.On), ("weapon", PatchState.On) }),
+            ("kc_title.bin", KarateChampGame.Definition, Array.Empty<(string, long)>(), none),
+            ("kc_play.bin", KarateChampGame.Definition, new[] { ("score", 1400L), ("foescore", 0), ("clock", 26), ("points", 3), ("foepoints", 0), ("wins", 0), ("dan", 9) }, none),
+            ("kc_play_yyy.bin", KarateChampGame.Definition, new[] { ("clock", 30L) }, new[] { ("clock", PatchState.On) }),
+            ("pit_title.bin", PitstopIIGame.Definition, Array.Empty<(string, long)>(), none),
+            ("pit_play.bin", PitstopIIGame.Definition, new[] { ("fuel", 72L), ("foefuel", 72), ("tyrefl", 0), ("tyrerl", 0), ("tyrefr", 0), ("tyrerr", 0), ("lap", 0), ("foelap", 0), ("laps", 3) }, none),
+            ("pit_play_yyy.bin", PitstopIIGame.Definition, new[] { ("fuel", 72L) }, new[] { ("fuel", PatchState.On), ("tyres", PatchState.On), ("tank", PatchState.On), ("collisions", PatchState.On) }),
+            ("ln_play.bin", LastNinjaGame.Definition, new[] { ("lives", 3L), ("energy", 32), ("foedamage", 0), ("room", 1), ("smoke", 0), ("stars", 0) }, none),
+            ("ln_level2.bin", LastNinjaGame.Definition, new[] { ("lives", 3L), ("energy", 31), ("room", 1) }, none),
         })
         {
             string path = folder is null ? file : Path.Combine(folder, file);
