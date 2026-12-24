@@ -118,6 +118,17 @@ This matters because Willy starts again where he landed, with the guardians back
 
 The routine stays in place when the trainer closes. With no request it returns at once, as the `RTS` did.
 
+## What the strategy guide relies on
+
+[JetSetWilly_Guide.pdf](JetSetWilly_Guide.pdf) gives these rules without addresses. This is where each was read.
+
+| Rule in the guide | Where |
+|---|---|
+| Hazards can't kill Willy on a rope (`$33` = 6). The check compares the whole character (`$20`-`$26`) with 3 without masking bit 5, so it never matches; he lets go and the fall counters are cleared | `$1B96`, `$1B98`, `$1BA3` |
+| A fall of more than 17 steps kills | `$1220` |
+| Room 32's six stair cells are overwritten with conveyor tiles on every frame | `$30E1`; screen `$7C5A`-`$7D27` |
+| `+` and `-` change the volume (`$5F`, written to `$D418`), Return the music flag (`$35`), RUN/STOP ends the game | `$3516`, `$39F7`, `$3138` |
+
 ## Signatures
 
 | Address | Code |

@@ -79,7 +79,7 @@ public static class KilledUntilDeadGame
     private const string StartCaseFirst = "Start a mystery first so a case file is loaded.";
 
     private static readonly GameField HalfHour = new("halfhour", "Time slot", HalfHourAddress, ValueCodec.Byte, 0, 23,
-        "Half-hour slot from 0 (12:00 PM) to 23 (11:30 PM). Suspects move and plant clues on the half-hour, and the murder happens at 24 (midnight). Use Rewind clock to noon to reset both the clock display and this slot.")
+        "Half-hour slot from 0 (12:00 PM) to 23 (11:30 PM). Suspects move and plant clues on the half-hour, and the murder happens at 24 (midnight). Use Rewind clock to 12:00 PM to reset both the clock display and this slot.")
     {
         Format = FormatHalfHour,
     };
@@ -119,7 +119,7 @@ public static class KilledUntilDeadGame
     };
 
     private static readonly GameField SecondaryKiller = new("killer2", "Secondary plotter", SecondaryPlotAddress, ValueCodec.Byte, 0, 4,
-        "In five-clue mysteries, the accomplice or rival plotter; in simpler mysteries, the same as the primary killer.")
+        "In the seven mysteries with a second plot, the one behind it; in the others, the same as the primary killer.")
     {
         ReadOnly = true,
         Format = value => NameOrNumber(Suspects, value),

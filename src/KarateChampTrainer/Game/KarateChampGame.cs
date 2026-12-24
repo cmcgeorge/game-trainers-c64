@@ -26,7 +26,7 @@ public static class KarateChampGame
         "Matches won by White.");
 
     private static readonly GameField Dan = new("dan", "Stage / Dan", 0x4094, ValueCodec.Byte, 1, 12,
-        "Current tournament stage (1 to 12).");
+        "Current stage, counting from 1.");
 
     public static GameDefinition Definition { get; } = new(
         "Karate Champ", "Data East, 1985", JoystickPort: 2,
@@ -54,8 +54,8 @@ public static class KarateChampGame
         new[]
         {
             "The joystick goes in port 2: directions move and block, and fire with a direction throws punches and kicks.",
-            "On the Cyberpunx crack, press Space at the intro, then Y or N for infinite time.",
-            "On the title screen, press F1 for 1 player, F3 for 2 players, and F7 to begin.",
+            "On the Cyberpunx crack, press Space at the intro, then turn infinite time on or off with a joystick in port 2. If you turn it on, it shows up here as a cheat that is on.",
+            "Press any key during the demonstration for the option menu. Space changes the highlighted line and Return accepts it; the last Return starts the game.",
         });
 
     private static Task<string> WinRound(TrainerSession session, CancellationToken ct) =>

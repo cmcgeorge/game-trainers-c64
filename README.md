@@ -4,25 +4,25 @@ Windows trainers for Commodore 64 games running in the [VICE](https://vice-emu.s
 
 | Game | Trainer highlights |
 |---|---|
-| **Ghostbusters** (Activision, 1984) | Never miss a ghost, safe to cross the streams, nothing runs out, all equipment, jump to the finale and walk past the Marshmallow Man |
-| **Phantoms of the Asteroid** (Mastertronic, 1985) | Unlimited fuel, oxygen and energy, harmless energy beams, a live map of the whole asteroid, click to teleport |
-| **Raid Over Moscow** (Access Software, 1984) | Unlimited aircraft, men and discs, stopped countdown, no hangar crashes, jump to any stage |
-| **Kung-Fu Master** (Data East / US Gold, 1985) | Unlimited lives and energy, frozen stage clock, one-hit kills for enemies and bosses, jump to any floor |
-| **Master of Magic** (Mastertronic, 1985) | Unlimited body and mind, one-hit kills, frozen clock, empower stats, claim the Amulet of Immortality, teleport to it or to the pedestal, and finish the quest |
-| **The Bard's Tale** (Interplay / Electronic Arts, 1985) | Party invulnerability, unlimited spell points, free shopping, one-hit kills, heal and cure, every member's hits, spell points and experience, 9,999 hits and spell points, 1,000,000 gold and experience, every attribute 18 and every spell level 7 |
-| **Kane** (Mastertronic, 1986) | Unlimited lives, arrows and bullets, stopped ride clock, leave one bad guy in the gunfight, finish the ride |
-| **Karateka** (Brøderbund, 1984) | Unlimited energy, opponents can't recover, one-hit kills, the palace gate can't fall on you |
-| **The Movie Monster Game** (Epyx, 1986) | Unlimited endurance and special actions, full endurance, count the film's objective as met |
-| **Transformers** (Denton Designs / Ocean, 1985) | Unlimited shields, firepower and strength, no time limit, repair the Autobot in play |
-| **Jet Set Willy** (Software Projects, 1985) | Unlimited lives, harmless guardians, hazards and falls, stopped clock, send Maria to bed, and every room listed with the items left in it and a button to go there |
-| **Centauri Alliance** (Brøderbund, 1990) | A party that can't be hurt, unlimited PSI and ammunition, one-hit kills, free shopping and training, no random encounters, heal and revive, credits, training at once, and a live map of every square with a click to go there |
-| **Killed Until Dead** (Accolade, 1986) | Frozen mansion clock, all phone passwords pass, suspects always answer honestly, bedroom break-in trivia alarms disarmed, live clock and phone timers, and the case's murder plots |
-| **Ghosts 'n Goblins** (Elite Systems, 1986) | Unlimited lives, invincibility, keep steel armour, frozen stage clock, keep current weapon, restore armour, equip dagger or cross |
-| **Karate Champ** (Data East, 1985) | Stopped round clock, opponent can't score, one-hit round wins, win current round at once |
-| **Pitstop II** (Epyx, 1984) | Unlimited fuel, tyres never wear or burst, no fuel tank explosion in the pits, no car collisions, frozen race clock, full pit service, drain opponent's fuel, advance to final lap |
-| **The Last Ninja** (System 3, 1987) | Unlimited lives and health, one-hit kills, refill health, defeat current guard, stock 99 shurikens and smoke bombs |
+| [**Ghostbusters**](src/GhostbustersTrainer/README.md) (Activision, 1984) | Never miss a ghost, safe to cross the streams, nothing runs out, all equipment, jump to the finale and walk past the Marshmallow Man |
+| [**Phantoms of the Asteroid**](src/PhantomsOfTheAsteroidTrainer/README.md) (Mastertronic, 1985) | Unlimited fuel, oxygen and energy, harmless energy beams, a live map of the whole asteroid, click to teleport |
+| [**Raid Over Moscow**](src/RaidOverMoscowTrainer/README.md) (Access Software, 1984) | Unlimited aircraft, men and discs, stopped countdown, no hangar crashes, jump to any stage |
+| [**Kung-Fu Master**](src/KungFuMasterTrainer/README.md) (Data East / US Gold, 1985) | Unlimited lives and energy, frozen stage clock, one-hit kills for enemies and bosses, jump to any floor |
+| [**Master of Magic**](src/MasterOfMagicTrainer/README.md) (Mastertronic, 1985) | Unlimited body and mind, one-hit kills, frozen clock, empower stats, claim the Amulet of Immortality, teleport to it or to the pedestal, and finish the quest |
+| [**The Bard's Tale**](src/BardsTaleTrainer/README.md) (Interplay / Electronic Arts, 1985) | Party invulnerability, unlimited spell points, free shopping, one-hit kills, heal and cure, every member's hits, spell points and experience, 9,999 hits and spell points, 1,000,000 gold and experience, every attribute 18 and every spell level 7 |
+| [**Kane**](src/KaneTrainer/README.md) (Mastertronic, 1986) | Unlimited lives, arrows and bullets, stopped ride clock, leave one bad guy in the gunfight, finish the ride |
+| [**Karateka**](src/KaratekaTrainer/README.md) (Brøderbund, 1984) | Unlimited energy, opponents can't recover, one-hit kills, the palace gate can't fall on you |
+| [**The Movie Monster Game**](src/MovieMonsterTrainer/README.md) (Epyx, 1986) | Unlimited endurance and special actions, full endurance, count the film's objective as met |
+| [**Transformers**](src/TransformersTrainer/README.md) (Denton Designs / Ocean, 1985) | Unlimited shields, firepower and strength, no time limit, repair the Autobot in play |
+| [**Jet Set Willy**](src/JetSetWillyTrainer/README.md) (Software Projects, 1985) | Unlimited lives, harmless guardians, hazards and falls, stopped clock, send Maria to bed, and every room listed with the items left in it and a button to go there |
+| [**Centauri Alliance**](src/CentauriAllianceTrainer/README.md) (Brøderbund, 1990) | A party that can't be hurt, unlimited PSI and ammunition, one-hit kills, free shopping and training, no random encounters, heal and revive, credits, training at once, and a live map of every square with a click to go there |
+| [**Killed Until Dead**](src/KilledUntilDeadTrainer/README.md) (Accolade, 1986) | Frozen mansion clock, all phone passwords pass, suspects always answer honestly, bedroom break-in trivia alarms disarmed, live clock and phone timers, and the case's murder plots |
+| [**Ghosts 'n Goblins**](src/GhostsNGoblinsTrainer/README.md) (Elite Systems, 1986) | Unlimited lives, invincibility, keep steel armour, frozen stage clock, keep current weapon, restore armour, equip sword or shield |
+| [**Karate Champ**](src/KarateChampTrainer/README.md) (Data East, 1985) | Stopped round clock, opponent can't score, one-hit round wins, win current round at once |
+| [**Pitstop II**](src/PitstopIITrainer/README.md) (Epyx, 1984) | Unlimited fuel, tyres never wear or burst, no fuel tank explosion in the pits, no car collisions, frozen race clock, full pit service, drain opponent's fuel, advance to final lap |
+| [**The Last Ninja**](src/LastNinjaTrainer/README.md) (System 3, 1987) | Unlimited lives and health, one-hit kills, refill health, defeat current guard, stock 99 shurikens and smoke bombs |
 
-Every trainer also lets you change and freeze values such as score, money and time.
+Every trainer also lets you change and freeze values such as score, money and time. Follow a game's link for how to start it, everything its trainer does and what to watch out for.
 
 ## Getting started
 
@@ -102,4 +102,4 @@ Other releases may well work, because the trainers look for the game's code rath
 
 - [docs/Ghostbusters.md](docs/Ghostbusters.md), [docs/PhantomsOfTheAsteroid.md](docs/PhantomsOfTheAsteroid.md), [docs/RaidOverMoscow.md](docs/RaidOverMoscow.md), [docs/KungFuMaster.md](docs/KungFuMaster.md), [docs/MasterOfMagic.md](docs/MasterOfMagic.md), [docs/BardsTale.md](docs/BardsTale.md), [docs/Kane.md](docs/Kane.md), [docs/Karateka.md](docs/Karateka.md), [docs/MovieMonster.md](docs/MovieMonster.md), [docs/Transformers.md](docs/Transformers.md), [docs/JetSetWilly.md](docs/JetSetWilly.md), [docs/CentauriAlliance.md](docs/CentauriAlliance.md), [docs/KilledUntilDead.md](docs/KilledUntilDead.md), [docs/GhostsNGoblins.md](docs/GhostsNGoblins.md), [docs/KarateChamp.md](docs/KarateChamp.md), [docs/PitstopII.md](docs/PitstopII.md) and [docs/LastNinja.md](docs/LastNinja.md) explain how each game works inside and how that was established.
 - Strategy guides and clue books for playing without a trainer, with maps drawn from the games' own data and each game's built-in cheats: [Ghostbusters](docs/Ghostbusters_Guide.pdf), [Phantoms of the Asteroid](docs/PhantomsOfTheAsteroid_Guide.pdf), [Raid Over Moscow](docs/RaidOverMoscow_Guide.pdf), [Kung-Fu Master](docs/KungFuMaster_Guide.pdf), [Master of Magic](docs/MasterOfMagic_Guide.pdf), [The Bard's Tale](docs/BardsTale_ClueBook.pdf), [Kane](docs/Kane_Guide.pdf), [Karateka](docs/Karateka_Guide.pdf), [The Movie Monster Game](docs/MovieMonster_Guide.pdf), [Transformers](docs/Transformers_Guide.pdf), [Jet Set Willy](docs/JetSetWilly_Guide.pdf), [Centauri Alliance](docs/CentauriAlliance_ClueBook.pdf), [Killed Until Dead](docs/KilledUntilDead_Guide.pdf), [Ghosts 'n Goblins](docs/GhostsNGoblins_Guide.pdf), [Karate Champ](docs/KarateChamp_Guide.pdf), [Pitstop II](docs/PitstopII_Guide.pdf) and [The Last Ninja](docs/LastNinja_Guide.pdf).
-- [AGENTS.md](AGENTS.md) explains the code and how to add a game.
+- [AGENTS.md](AGENTS.md) explains the code and how to add a game. Each trainer's folder has an `AGENTS.md` of its own as well, with what to know before changing that one.

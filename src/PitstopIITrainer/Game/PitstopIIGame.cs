@@ -68,8 +68,8 @@ public static class PitstopIIGame
         new[]
         {
             "The joystick goes in port 2 for Driver 1 (top screen), and port 1 for Driver 2 (bottom screen).",
-            "On the Remember (+4) release, press Space at the intro, then answer the four cheat questions with Y or N. Any you answer Y show up here as cheats that are on.",
-            "On the setup screens, move the highlight with the joystick or F1/F3/F5 and press fire or F7 to confirm.",
+            "On the Remember (+4) release, press Space at the intro, RUN/STOP (Esc in VICE) at the instructions and Space at the title picture. Then press N for the normal game, or T and answer four cheat questions with Y or N. Any you answer Y show up here as cheats that are on.",
+            "On the setup screen, move up and down between the lines and left and right to change them, all with the joystick. Press fire on START THE RACE.",
         });
 
     private static Task<string> FullPitService(TrainerSession session, CancellationToken ct) =>

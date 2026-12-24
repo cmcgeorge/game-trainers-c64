@@ -36,6 +36,22 @@ An earlier version of the trainer showed `$4ADA` as a carrying capacity. It is `
 
 **Winning.** After an object is put down, `$1B7F` checks for the Amulet (object `$15`) with the player standing at `$77, $96` (119, 150), beside the black pool, and sets `$03C7` to `$7B`. The starting square (123, 148) is close by but isn't the pedestal.
 
+## What the strategy guide relies on
+
+[MasterOfMagic_Guide.pdf](MasterOfMagic_Guide.pdf) gives these rules without addresses. This is where each was read. None changes the trainer.
+
+| Rule in the guide | Where |
+|---|---|
+| The map is 128 by 32 cells, four levels side by side | `$9000` |
+| Stairs and the teleporter: cell `$B2` goes up a level (X - 32), `$B1` down (X + 32), `$A3` is the one-way teleporter | `$20CF`-`$2116` |
+| Weapons work from the **right** hand, `$4C01`. The game says "NOTHING IN RIGHT HAND TO FIGHT WITH", and its instructions say the same | text at `$8AD2`, `$B689` |
+| Player's blow: a random 0-31 plus 25, with bonuses, against `$4DC7`,X; damage is random up to the weapon's, plus 2 | `$2481`-`$2B98` |
+| The Dagger of Death on the Minotaur and the Wooden Dagger on a Vampire do 30 | `$2B64`, `$2B81` |
+| Armour, helmet and rings `#16` (a curse) and `#17` count when carried, not only when worn | `$24F1`-`$253F` |
+| The shields never count: three comparisons in a row ask for one object to be 30, 31 and 32 at once | `$2541`-`$2564` |
+| Spell costs, limits and damage; Magical Shield's flag and the bonus to hit | `$2E23`-`$2F52`, `$3AC7`-`$3B16`; `$57D3`, `$57D4` |
+| Potions | `$2DAF`, texts at `$4588`, table at `$571E` |
+
 ## Patches
 
 | Cheat | Address | From → to | What the code did |

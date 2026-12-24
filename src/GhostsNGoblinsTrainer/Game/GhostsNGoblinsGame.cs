@@ -28,10 +28,10 @@ public static class GhostsNGoblinsGame
     };
 
     private static readonly GameField Weapon = new("weapon", "Weapon", 0x3528, ValueCodec.Byte, 1, 5,
-        "1 lance, 2 torch, 3 dagger, 4 axe, 5 cross.");
+        "1 lance, 2 torch, 3 sword, 4 axe, 5 shield.");
 
     private static readonly GameField Stage = new("stage", "Stage", 0x3536, ValueCodec.Byte, 0, 3,
-        "0 graveyard and forest, 1 ice palace and village, 2 caverns, 3 castle approach.");
+        "0 graveyard and forest, 1 ice palace and village, 2 clouds and fire bridge, 3 caverns and castle.");
 
     public static GameDefinition Definition { get; } = new(
         "Ghosts 'n Goblins", "Elite Systems, 1986", JoystickPort: 2,
@@ -59,13 +59,13 @@ public static class GhostsNGoblinsGame
         {
             new("Restore steel armour", "Puts Arthur back in steel armour if he was knocked down to his boxers.", RestoreArmour),
             new("Reset clock to 3:00", "Sets the stage countdown back to three minutes.", ResetClock),
-            new("Equip dagger", "Gives Arthur the fast-flying dagger (weapon 3).", (s, _) => Equip(s, 3, "dagger")),
-            new("Equip cross", "Gives Arthur the cross (weapon 5).", (s, _) => Equip(s, 5, "cross")),
+            new("Equip sword", "Gives Arthur the fast-flying sword (weapon 3).", (s, _) => Equip(s, 3, "sword")),
+            new("Equip shield", "Gives Arthur the shield (weapon 5), the best weapon against the dragon.", (s, _) => Equip(s, 5, "shield")),
         },
         new[]
         {
             "The joystick goes in port 2.",
-            "On the Remember (+7) disk, press Space at the intro, then answer the cheat questions with Y or N. Any you answer Y show up here as cheats that are on.",
+            "On the Remember (+7) disk, press Space at the intro and again at the instructions. Then press H for the plain game, or T and answer its cheat questions. Any you answer Y show up here as cheats that are on.",
             "Press fire on the title screen to start.",
         });
 

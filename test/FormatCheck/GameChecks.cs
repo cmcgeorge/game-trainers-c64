@@ -728,7 +728,7 @@ internal static class GameChecks
         var game = GhostsNGoblinsGame.Definition;
         var (session, memory) = Fake.Session(game);
         var ram = memory.Ram;
-        GameAction armour = game.Actions[0], clock = game.Actions[1], dagger = game.Actions[2], cross = game.Actions[3];
+        GameAction armour = game.Actions[0], clock = game.Actions[1], sword = game.Actions[2], shield = game.Actions[3];
 
         var clockField = game.Field("clock");
         Check.That(clockField.Clamp(375) == 359 && clockField.Show(258) == "2:58", "clock clamps seconds and formats mss");
@@ -736,8 +736,8 @@ internal static class GameChecks
         ram[GhostsNGoblinsGame.ArmourAddress] = 0x80;
         Check.That((await armour.Run(session, default)).Contains("restored") && ram[GhostsNGoblinsGame.ArmourAddress] == GhostsNGoblinsGame.SteelArmour, "restore steel armour");
         Check.That((await clock.Run(session, default)).Contains("3:00") && ram[0x359B] == 0x03 && ram[0x359C] == 0x00, "reset stage clock to 3:00");
-        Check.That((await dagger.Run(session, default)).Contains("dagger") && ram[0x3528] == 3, "equip dagger");
-        Check.That((await cross.Run(session, default)).Contains("cross") && ram[0x3528] == 5, "equip cross");
+        Check.That((await sword.Run(session, default)).Contains("sword") && ram[0x3528] == 3, "equip sword");
+        Check.That((await shield.Run(session, default)).Contains("shield") && ram[0x3528] == 5, "equip shield");
 
         memory.Broken = true;
         Check.That((await armour.Run(session, default)).Contains("no longer") && (await clock.Run(session, default)).Contains("no longer"), "notices that the game has gone");

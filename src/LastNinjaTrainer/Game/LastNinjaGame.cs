@@ -23,11 +23,11 @@ public static class LastNinjaGame
     private static readonly GameField Room = new("room", "Screen number", 0x00A2, ValueCodec.Byte, 1, 30,
         "Current screen within the level (1 at the start of the level).");
 
-    private static readonly GameField SmokeBombs = new("smoke", "Smoke bombs", 0x03FA, ValueCodec.Byte, 0, 255,
-        "Remaining smoke bombs once collected.");
-
-    private static readonly GameField Stars = new("stars", "Shurikens", 0x03FB, ValueCodec.Byte, 0, 255,
+    private static readonly GameField Stars = new("stars", "Shurikens", 0x03FA, ValueCodec.Byte, 0, 255,
         "Remaining throwing stars once collected.");
+
+    private static readonly GameField SmokeBombs = new("smoke", "Smoke bombs", 0x03FB, ValueCodec.Byte, 0, 255,
+        "Remaining smoke bombs once collected.");
 
     public static GameDefinition Definition { get; } = new(
         "The Last Ninja", "System 3, 1987", JoystickPort: 2,
@@ -37,7 +37,7 @@ public static class LastNinjaGame
             new(0x63CB, "48BD2B65851085128514BD2C6585111869048515"),
             new(0x6E79, "A9FF8D00DCAD00DC49FF85B5AD01DCC9FFF00D"),
         },
-        new[] { Lives, Energy, FoeDamage, Room, SmokeBombs, Stars },
+        new[] { Lives, Energy, FoeDamage, Room, Stars, SmokeBombs },
         new GamePatch[]
         {
             new("lives", "Unlimited lives", "Dying in traps, water or combat never subtracts a life.",
@@ -56,9 +56,9 @@ public static class LastNinjaGame
         new[]
         {
             "The joystick goes in port 2.",
-            "Boot side A (LNINJA1A.D64) in drive 8. When the loader asks for the next disk side, attach LNINJA1B.D64, LNINJA1C.D64 or LNINJA1D.D64 in drive 8 and press Space.",
-            "Without fire held, joystick up steps forward, down turns around, and left or right turns 90 degrees. With fire held, directions punch, kick, duck or somersault.",
-            "Space cycles weapons, Return cycles items, and F1 picks up an item when you stand right beside it.",
+            "Boot side A (LNINJA1A.D64) in drive 8. When the loader asks for the next disk side, attach LNINJA1B.D64, LNINJA1C.D64 or LNINJA1D.D64 in drive 8 and press fire.",
+            "Diagonals walk along the paths, and up, down, left and right take small steps. With fire held, directions punch, kick, throw or somersault, and a diagonal bends down to pick up what is in front of you.",
+            "Space changes weapon, and F3 and F5 change the object in your hand. F1 turns the music on or off and F7 pauses. RUN/STOP, which is Esc on a PC keyboard, costs you a life.",
         });
 
     private static Task<string> RefillHealth(TrainerSession session, CancellationToken ct) =>

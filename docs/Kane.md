@@ -82,6 +82,26 @@ Each pair of runs started from the same snapshot with the same input.
 - **Finish the ride** writes 3.99 miles to `$0EC0`. Holding right for five seconds then reached the gunfight; without it the horse covered 0.15 miles. It refuses unless `$907B` is 1 and the panel at `$06B3` says "Time".
 - **Nine lives** and **Refill** write `$8FAC` and `$8FB0`.
 
+## What the strategy guide relies on
+
+[Kane_Guide.pdf](Kane_Guide.pdf) gives these rules without addresses. This is where each was read. None changes the trainer.
+
+| Rule in the guide | Where |
+|---|---|
+| The arrow flies in equal steps to where the sight was when fire was pressed | `$1950`, `$1A00`; steps in `$8FB5`, `$8FB6` |
+| The hunt ends at no arrows or 39 birds home, and the game with it if there are no lives | `$1B06`, `$1AF2`, `$1AF6` |
+| Birds shot stop counting at 30. The panel draws at most 9 badges | `$1C3B`, `$1C86` |
+| A bird that lands gives its arrow back, up to 10 | `$1C2B`, `$1C95` |
+| Points: a bird, 300 for each life at the end, a gunman, catching the train | `$1BFD`, `$1B29`, `$37C2`, `$2220` |
+| One arrow can hit two birds. The arrow is held still while a bird falls (`$11CE`-`$11D0` not zero), and a bird counts as hit when its sprite and the arrow's are both in the VIC's collision register | `$1B5C`, `$1BD6`; `$D01E` copied to `$1027` |
+| Horse's speed `-3` to `3`, one gear every 15 ticks | `$101F`, `$1023`, `$2AC5`-`$2BCF` |
+| No jump at speed 0; in the first gear only once `$1023` is below 9; at once in gears 2 and 3 | `$2B18`, `$2B25`, `$1024` |
+| Time bonus at 4.00 miles | `$233E`, `$2345`-`$236B` |
+| The revolver is refilled at the right edge (X = `$0180`). The left edge (X = `$0010`) only stops Kane | `$38B0`-`$38E4`; `$386B`, `$3877` |
+| Carriages to pass (3, 7, 17) in `$3D`. Only speed `-3` gains on the train | `$2001`-`$202E`, `$209A`, `$20F8` |
+| The course starts again at 3.99 miles when the chase reaches 0.00 | `$2109`, `$81A0` |
+| The course is 5 rows of 400 characters. Only the bottom row, `$8650`-`$87DF`, holds obstacles: characters 111-112 scrub, 113-114 boulder, 115-116 stump | `$8010`-`$87DF`, copied to the screen by `$3017`; collision at `$29C4` |
+
 ## Signatures
 
 | Address | Code |

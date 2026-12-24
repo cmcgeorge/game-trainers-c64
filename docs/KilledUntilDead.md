@@ -37,11 +37,11 @@ The overlay loader at `$0800` loads a file to its two-byte load address, then ch
 | `$3975`–`$3979` | ASCII clock string `"12:00"` drawn on the desk (`$3977` is `':'`) | text |
 | `$0C00` | Murder phase state (`$00` = normal, `$3F` = murder imminent, `$7F`/`$FF` = murder committed) | byte |
 | `$0C05` | Active desk view (`0` = desk, `1` = TV monitor, `2` = phone directory, `3` = phone call, `4` = notepad, `5` = dossiers) | byte |
-| `$0C07`–`$0C0B` | Phone status for each suspect (`0` = password required, `$01`–`$0A` = hung-up cooldown, `$FF` = unlocked) | 5 bytes |
+| `$0C07`–`$0C0B` | Phone status for each suspect (`0` = password required, `$01`–`$0A` = game minutes until a suspect who hung up will talk again, `$FF` = unlocked) | 5 bytes |
 | `$0C0C` | Suspect currently on the telephone (`0`–`4`, or `5`/`6` for Chief of Police) | byte |
 | `$0C0D` | Suspect cooperation level (`0`–`5`; increases when passwords or true clues are found, drops on wrong accusations) | byte |
-| `$0C10`–`$0C14` | Current room location of each suspect (`0`–`4` = suspect's own room, `5` = Hall, `6` = Kitchen, `7` = Library, `$FF` = dead) | 5 bytes |
-| `$10C8`–`$10CC` | Room alarm lockout timers (`0` = clear, `>0` = half-hours remaining after tripping a burglar alarm) | 5 bytes |
+| `$0C10`–`$0C14` | Current room location of each suspect (`0`–`4` = suspect's own room, `5` = Hall, `6` = Foyer, `7` = Library, `8` = Patio, `$FF` = dead) | 5 bytes |
+| `$10C8`–`$10CC` | Room alarm lockout timers (`0` = clear, otherwise the game minutes left, from `$0A`, after tripping a burglar alarm: `$5655`–`$565F`) | 5 bytes |
 | `$10CE`, `$10CF` | Ringing telephone flag and scheduled Chief of Police call index into `($A782)` | bytes |
 | `$10D6` | Expected answer index (`0`–`3`) for the current phone password or room burglar alarm trivia question | byte |
 
@@ -75,7 +75,7 @@ When the player asks suspect `S` (`$0C0C`) a phone question of category `Q` (`$1
 
 | Cheat | Address | From → to | What the code did |
 |---|---|---|---|
-| Freeze the game clock | `$39A7` | `20 CD 39` → `EA EA EA` | `JSR $39CD` in `$397A`, which ticks the clock every two seconds and adds time penalties for phone calls, surveillance, and break-ins |
+| Freeze the game clock | `$39A7` | `20 CD 39` → `EA EA EA` | `JSR $39CD` in `$397A`, which ticks the clock every two seconds and adds time penalties for phone calls, surveillance, and break-ins. `$39CD` also counts down the phone and alarm waits (`$39E7`, `$39F4`), so those stand still too |
 | Bypass phone passwords | `$5888` | `BD 07 0C D0 28` → `A9 FF EA D0 28` | `LDA $0C07,X; BNE $58B5` when dialing a suspect (`0` asks a password question, `$01`–`$0A` is hung up, `$FF` answers immediately) |
 | Safe room break-ins | `$55DD` | `BD C8 10 F0 10` → `A9 00 EA F0 10` | `LDA $10C8,X; BEQ $55EF` checking whether the room's burglar alarm lockout timer is active |
 | | `$55F2` | `A0 04 B9 10 0C` → `4C 0F 56 EA EA` | Loop checking `$0C10,Y` to see if any suspect is currently inside the room |
@@ -91,7 +91,7 @@ Each patch was compared against a control run from the same VICE snapshot with i
 | Wait at the desk in *Weight Watchers* (`12:21`) | Clock advances to `12:22` and continues toward midnight | Clock stays at `12:21` indefinitely |
 | Call Mike Stammer from the phone listing before unlocking his password | Prompts `"Why did Agatha send you that note?"`; wrong choice hangs up and sets `$0C0B = $0A` | Answers immediately with `"YEAH,.."` and opens the questioning menu |
 | Ask Mike Stammer `"Could Sydney be the murderer?"` when cooperation `$0C0D` is `1` | Lies: `"If Sydney is the killer, the knife will not cause death."` | Sets `$0C0D = 5` and tells the truth: `"If Sydney is the killer, the bomb will be the weapon!"` |
-| Break into Agatha's room and pick the wrong trivia answer (`"Barney Miller"` for `"Who was Sam Spade's partner?"`) | Burglar alarm rings, sets lockout `$10C8 = $04`, and ejects the player to the monitor | Disarms the trap on any choice and displays Agatha's room notes (`"Meet Sydney in Hall at 3p."`, `"Meet Claudia in Library at 4p."`) |
+| Break into Agatha's room and pick the wrong trivia answer (`"Barney Miller"` for `"Who was Sam Spade's partner?"`) | Burglar alarm rings, sets the lockout `$10C8` (`$0A` at first, `$04` when it was read), and ejects the player to the monitor | Disarms the trap on any choice and displays Agatha's room notes (`"Meet Sydney in Hall at 3p."`, `"Meet Claudia in Library at 4p."`) |
 
 ## Actions
 

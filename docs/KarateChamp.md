@@ -2,9 +2,15 @@
 
 Converted for the Commodore 64 by Berkeley Softworks. Image examined: `KARATECH.D64`, SHA-256 `4d86626d…`, the Cyberpunx release (`Karate Champ +1`). Once unpacked, the game stays in RAM at `$4000`-`$BFFF`.
 
-The Cyberpunx intro asks one question before starting: infinite time. Answer N and leave it to the trainer, or Y and the trainer shows "Stop the round clock" as on.
+The Cyberpunx intro asks one question before starting: infinite time. It is a switch, changed with a joystick in port 2 rather than with Y or N. Leave it OFF for the trainer to handle, or turn it ON and the trainer shows "Stop the round clock" as on.
 
 Everything below was read from the code and confirmed in the running game.
+
+## Controls
+
+Any key during the demonstration opens the option menu: White Player, Red Player, Matches and Computer Skill. Space changes the highlighted line and Return accepts it. In a fight, `F1` quits to the demonstration, `F5` turns the sound on or off and `F7` pauses.
+
+A move needs fire **before** the direction. With the direction first, the game starts the plain movement (a somersault or a squat) and the blow never comes. This matters when posting keys from a script.
 
 ## How the variables were found
 
@@ -20,7 +26,7 @@ Comparing the clean dump against a dump with the Cyberpunx infinite-time option 
 | `$40C2` | White half-points in the current round (`0`-`4`, where `4` is two full points) | byte |
 | `$40C3` | Red half-points in the current round (`0`-`4`) | byte |
 | `$40D5` | Matches won by White | byte |
-| `$4094` | Stage / Dan (`1`-`12`) | byte |
+| `$4094` | Stage / Dan, from `1`. The trainer accepts `1`-`12`; the manual describes nine settings | byte |
 
 `$5C92` adds points to a fighter's score in decimal mode using `X = 0` for White and `X = 1` for Red: `ADC $40E6,X; STA $40E6,X`, then `$40E8,X` and `$40EA,X`. Because the three bytes are two addresses apart rather than contiguous, the trainer exposes the primary scoring byte at `$40E6` (`100` to `9,900` points) for White and `$40E7` for Red.
 

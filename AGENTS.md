@@ -9,10 +9,12 @@ C#/WPF live-memory trainers for Commodore 64 games under VICE. Windows only, x64
 | `src/C64Trainers.Core/Memory` | `ViceProcess` (process access), `RamLocator` (finds the C64's 64 KB), `IC64Memory`, `ArrayMemory` (tests) |
 | `src/C64Trainers.Core/Games` | `GameDefinition` and its parts, `ValueCodec`, `TrainerSession` (the engine) |
 | `src/C64Trainers.Wpf` | The one window every trainer uses, its view models and theme |
-| `src/<Game>Trainer` | `Game/` holds everything known about the game; `Program.cs` opens the window |
+| `src/<Game>Trainer` | `Game/` holds everything known about the game; `Program.cs` opens the window; `README.md` is for players and `AGENTS.md` for whoever changes that trainer |
 | `test/FormatCheck` | Headless checks |
 | `docs` | One reverse-engineering document per game, and a strategy guide or clue book (PDF) for playing it |
 | `scripts` | Python helpers for VICE binary monitor access, 6502 disassembly, live-memory reading, automated trainer verification, and gameplay recording |
+
+Before you change a trainer, read the `AGENTS.md` in its folder. It lists what is easy to break there and what was never confirmed.
 
 Dot-folders are git-ignored and must stay that way: `.game` (copyrighted disk images), `.data` (memory dumps, which contain game code), `.tools` (a portable VICE), `.docs` (scratch notes).
 
@@ -29,10 +31,10 @@ Dot-folders are git-ignored and must stay that way: `.game` (copyrighted disk im
 ## Adding a game
 
 1. Start VICE with `-binarymonitor -binarymonitoraddress ip4://127.0.0.1:6502` and take a full RAM dump (`python .\scripts\vice_mon.py dump .data\<game>_play.bin`) while the game is being played. Disk files are nearly always compressed.
-2. Look for the code that draws the status display (`python .\scripts\dis6502.py .data\<game>_play.bin <addr> <count>`). It names the variables it prints. Text with placeholders is the quickest way in.
-3. Confirm every variable by writing to it and reading the game's own screen. A byte that code only initialises, or reaches through an index, may not be what it looks like: Master of Magic's "carrying capacity" was one object's place in an object table, and The Bard's Tale packs three attributes into each pair of bytes, not five bits in a row. Read the code that unpacks a value before writing it. Confirm every patch against a control run from the same snapshot, with the same input and no patch (`.\scripts\live_test.py`). A patch that "works" without a control run has not been tested.
+2. Look for the code that draws the status display (`python .\scripts\dis6502.py .data\<game>_play.bin 0x<addr> <count>`; without the `0x` the address is read as decimal). It names the variables it prints. Text with placeholders is the quickest way in.
+3. Confirm every variable by writing to it and reading the game's own screen. A byte that code only initialises, or reaches through an index, may not be what it looks like: Master of Magic's "carrying capacity" was one object's place in an object table, and The Bard's Tale packs three attributes into each pair of bytes, not five bits in a row. Read the code that unpacks a value before writing it. Confirm every patch against a control run from the same snapshot, with the same input and no patch. `.\scripts\live_test.py` drives three of the trainers against VICE (Kung-Fu Master, with a control run, Master of Magic and The Bard's Tale); it first closes every VICE that is running. A patch that "works" without a control run has not been tested.
 4. Choose at least three signatures of 12 bytes or more: code the trainer never changes, present in every stage and every version you support. In a game that swaps overlays in and out of upper RAM (such as Killed Until Dead), put all signatures in the resident engine so the trainer stays connected while overlays change.
-5. Add the project to the solution, to `Run.ps1`, to `FormatCheck.csproj` and to `GameChecks.All`, and write its document in `docs`. `dotnet sln add` rewrites the whole solution file, so add the entries by hand in the existing style.
+5. Add the project to the solution, to `Run.ps1`, to `FormatCheck.csproj` and to `GameChecks.All`, and write its document in `docs` and its `README.md` and `AGENTS.md` in the project folder. `dotnet sln add` rewrites the whole solution file, so add the entries by hand in the existing style.
 
 Driving VICE from a script:
 
@@ -57,6 +59,8 @@ Driving VICE from a script:
 `.\Run.ps1 -Test` builds everything and runs `FormatCheck`, which exits 0 or 1. It needs no emulator. With the dumps in `.data` it also checks the definitions against real game memory; without them those checks are skipped with a note. It builds the real windows and lays out every tab, so it catches binding errors.
 
 It does not prove that a cheat works. After changing an address or a patch, test it in the running game.
+
+`GameChecks` picks buttons by their position in `Actions`, so update it when you add or reorder them. The tables in each trainer's `README.md` repeat the names, ranges and help texts of its definition and nothing checks them, so change both together.
 
 ## Style
 

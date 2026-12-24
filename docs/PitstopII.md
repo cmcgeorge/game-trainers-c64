@@ -1,8 +1,8 @@
 # Pitstop II (Epyx, 1984)
 
-By Dennis Caswell and Michaellla (Synergistic Software). Image examined: `PITSTOP2.T64`, SHA-256 `ca03f659…`, the Remember release `pitstop ii +4`. Once unpacked, the game stays in RAM from `$0400` to `$9FFF`.
+By Stephen H. Landrum with Dennis Caswell. Image examined: `PITSTOP2.T64`, SHA-256 `ca03f659…`, the Remember release `pitstop ii +4`. Once unpacked, the game stays in RAM from `$0400` to `$9FFF`.
 
-The Remember release asks four questions before the menu appears: unlimited fuel, tyres never burst, fuel tank can't explode, and no car collisions. Answer N and leave them to the trainer, or Y and the trainer shows them as on.
+The Remember release opens with an intro (Space), a page of instructions (Space reads on, RUN/STOP starts) and the title picture (Space). It then asks `[N]ormal or [T]rainer game`. The trainer asks four questions before the menu appears: unlimited fuel, tyres never burst, fuel tank can't explode, and no car collisions. Answer N and leave them to the trainer, or Y and the trainer shows them as on.
 
 Everything below was read from the code and confirmed in the running game.
 
@@ -22,6 +22,8 @@ Comparing the clean race dump against a dump with the Remember cheats enabled re
 | `$61EF` | Laps completed by Driver 2 | byte |
 | `$0078` | Race length in laps (`3`, `6` or `9` once a race starts; holds `123` on the setup menu) | byte |
 
+A burst tyre stops that car, and once both cars are out the game goes to the final standings. A car that bursts a tyre within reach of the pits rolls into them instead.
+
 The fuel bar painter at `$46F7` loads `$039A,X`, clamps negative values to zero, and draws the gauge from `0` to `72` (`$48`). In the pit lane, refuelling past `72` triggers the tank explosion check at `$7BA5`, which zeroes the tank.
 
 ## Patches
@@ -37,7 +39,7 @@ The fuel bar painter at `$46F7` loads `$039A,X`, clamps negative values to zero,
 | | `$4D97` | `C6` → `60` | `DEC` at the start of the secondary collision handler becomes `RTS` |
 | Freeze the race clock | `$38A6` | `DE F6 61` → `4C BB 38` | Jumps past the timer increment on `$61F6,X` |
 
-The first four cheats use the Remember release's own entry points at `$0400`-`$0427`, which remain in memory whether you answered Y or N at startup. Because the `$0400` stubs check `CPX #$00`, unlimited fuel and tyre protection apply only to Driver 1 and do not help the computer opponent.
+The first four cheats use the Remember release's own entry points at `$0400`-`$0427`, which are in memory whether you chose the normal game or the trainer, and whether you answered Y or N. (Checked: after N for the normal game, `$0400`-`$0429` and `$4757` hold the same bytes as in a race started through the trainer.) Because the `$0400` stubs check `CPX #$00`, unlimited fuel and tyre protection apply only to Driver 1 and do not help the computer opponent.
 
 ### Evidence
 

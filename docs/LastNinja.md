@@ -10,7 +10,7 @@ Comparing full RAM dumps from Level 1 (`LNINJA1A.D64`) and Level 2 (`LNINJA1B.D6
 
 ## How the variables were found
 
-Inspecting the resident engine at `$5400`-`$7FFF` located the death handler at `$7880`-`$7895` (`DEC $9B` on lives), the player damage handler at `$6D7B` (`EOR #$FF; SEC; ADC $C8; STA $C7` on health), and the enemy damage handler at `$6D98` (`ADC $02B9; CMP #$20` on the guard's damage taken). Weapon and projectile handlers in `$6750`-`$6A00` read the remaining smoke bombs and shurikens from `$03FA` and `$03FB`.
+Inspecting the resident engine at `$5400`-`$7FFF` located the death handler at `$7880`-`$7895` (`DEC $9B` on lives), the player damage handler at `$6D7B` (`EOR #$FF; SEC; ADC $C8; STA $C7` on health), and the enemy damage handler at `$6D98` (`ADC $02B9; CMP #$20` on the guard's damage taken). Weapon and projectile handlers in `$6750`-`$6A00` read the remaining shurikens from `$03FA` and smoke bombs from `$03FB`. Throwing one of each settled which is which: a shuriken took `$03FA` from `$28` to `$27`, and a smoke bomb took `$03FB` from `$07` to `$06`.
 
 ## Variables
 
@@ -21,8 +21,8 @@ Inspecting the resident engine at `$5400`-`$7FFF` located the death handler at `
 | `$00C7` | Target health value used to animate the power bar toward `$00C8` | byte |
 | `$02B9` | Damage taken by the current enemy guard (`0` full health to `32` defeated) | byte |
 | `$00A2` | Current screen number within the level (`1` at the start of the level) | byte |
-| `$03FA` | Smoke bombs remaining | byte |
-| `$03FB` | Shurikens (throwing stars) remaining | byte |
+| `$03FA` | Shurikens (throwing stars) remaining | byte |
+| `$03FB` | Smoke bombs remaining | byte |
 
 When Armakuni is hit, `$6D7B` negates the damage in `A` (`EOR #$FF; SEC; ADC $C8`), clamps negative results to zero, and writes `$00C7`, which the HUD routine then steps `$00C8` down to match. When an enemy guard is hit, `$6D98` adds the blow's damage to `$02B9` and compares the total against `$20` (`32`); at `32` or more it clamps to `$20` and knocks the guard down.
 
@@ -34,7 +34,12 @@ When Armakuni is hit, `$6D7B` negates the damage in `A` (`EOR #$FF; SEC; ADC $C8
 | Unlimited health | `$6D7B` | `49 FF` → `60 EA` | `EOR #$FF` at the start of the player damage routine becomes `RTS; NOP` |
 | One-hit kills | `$6D98` | `6D B9 02` → `A9 20 EA` | `ADC $02B9` in the enemy damage routine becomes `LDA #$20; NOP`, reaching the `32`-point defeat threshold on the first hit |
 
-At `$7887`, `DEC $9B` is followed by `BEQ` to the game-over sequence. Replacing `DEC $9B` with `CMP $9B` leaves `$9B` unchanged and sets `Z = 1` (since `A` is not equal to `$9B`, or when tested against a positive life count), continuing play without losing a ninja.
+The routine at `$7875` ends with `DEC $9B; RTS`, and its caller at `$BD5E` goes to the game-over code when the result is zero (`BEQ $BD6D`). `A` is always 0 at that point (`LDA #$00` at `$7882`), so `CMP $9B` leaves the lives alone and clears `Z` as long as one is left, and play continues.
+
+Two other cheats reach the same place:
+
+- The Triad release opens with a menu that turns limited lives off and picks the starting level. Its lives cheat doesn't touch `$7887`. The code at `$BD6D` checks a flag at `$03F4` and, if it is set, puts the last life back with `INC $9B`. You still count down to one life, and the trainer's switch rightly stays off.
+- The published `POKE 30855,165` puts `A5` (`LDA $9B`) at `$7887`. It has the same effect as the trainer's `C5`, but the trainer doesn't recognise it and shows the switch as unavailable.
 
 ### Evidence
 
@@ -52,6 +57,10 @@ Each pair of runs started from the same Level 1 snapshot.
 - **Refill health** writes `32` to both `$00C8` and `$00C7`.
 - **Defeat current guard** writes `32` (`$20`) to `$02B9`.
 - **Stock 99 shurikens and smoke bombs** writes `99` to `$03FA` and `$03FB`.
+
+## Controls
+
+Joystick in port 2. `SPACE` changes weapon, `F3` and `F5` change object, `F1` turns the music on or off and `F7` pauses. Fire with a diagonal picks things up. `RUN/STOP` is suicide: it takes a life and refills the health bar.
 
 ## Signatures
 
