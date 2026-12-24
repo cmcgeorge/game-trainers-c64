@@ -9,6 +9,7 @@ using C64Trainers.Core.Memory;
 using C64Trainers.Wpf;
 using CentauriAllianceTrainer;
 using CentauriAllianceTrainer.Game;
+using CommandoTrainer.Game;
 using GhostbustersTrainer.Game;
 using GhostsNGoblinsTrainer.Game;
 using JetSetWillyTrainer;
@@ -21,10 +22,16 @@ using KungFuMasterTrainer.Game;
 using LastNinjaTrainer.Game;
 using MasterOfMagicTrainer.Game;
 using MovieMonsterTrainer.Game;
+using NineteenFortyThreeTrainer.Game;
+using NineteenFortyTwoTrainer.Game;
 using PhantomsOfTheAsteroidTrainer;
 using PhantomsOfTheAsteroidTrainer.Game;
+using PitfallAdvTrainer.Game;
+using PitfallIITrainer.Game;
 using PitstopIITrainer.Game;
 using RaidOverMoscowTrainer.Game;
+using RiverRaidTrainer.Game;
+using SpyHunterTrainer.Game;
 using TransformersTrainer.Game;
 
 namespace FormatCheck;
@@ -57,6 +64,13 @@ internal static class Program
         Group("Karate Champ", () => Task.Run(GameChecks.KarateChamp).GetAwaiter().GetResult());
         Group("Pitstop II", () => Task.Run(GameChecks.PitstopII).GetAwaiter().GetResult());
         Group("The Last Ninja", () => Task.Run(GameChecks.LastNinja).GetAwaiter().GetResult());
+        Group("1942", () => Task.Run(GameChecks.NineteenFortyTwo).GetAwaiter().GetResult());
+        Group("1943: One Year After", () => Task.Run(GameChecks.NineteenFortyThree).GetAwaiter().GetResult());
+        Group("Commando", () => Task.Run(GameChecks.Commando).GetAwaiter().GetResult());
+        Group("Pitfall Adv", () => Task.Run(GameChecks.PitfallAdv).GetAwaiter().GetResult());
+        Group("Pitfall II: Lost Caverns", () => Task.Run(GameChecks.PitfallII).GetAwaiter().GetResult());
+        Group("River Raid", () => Task.Run(GameChecks.RiverRaid).GetAwaiter().GetResult());
+        Group("Spy Hunter", () => Task.Run(GameChecks.SpyHunter).GetAwaiter().GetResult());
         Group("Windows", Windows);
         Group("Memory dumps", Dumps);
         Console.WriteLine($"{Check.Passed} passed, {Check.Failed} failed");
@@ -281,6 +295,28 @@ internal static class Program
             ("pit_play_yyy.bin", PitstopIIGame.Definition, new[] { ("fuel", 72L) }, new[] { ("fuel", PatchState.On), ("tyres", PatchState.On), ("tank", PatchState.On), ("collisions", PatchState.On) }),
             ("ln_play.bin", LastNinjaGame.Definition, new[] { ("lives", 3L), ("energy", 32), ("foedamage", 0), ("room", 1), ("smoke", 0), ("stars", 0) }, none),
             ("ln_level2.bin", LastNinjaGame.Definition, new[] { ("lives", 3L), ("energy", 31), ("room", 1) }, none),
+            ("g42_title.bin", NineteenFortyTwoGame.Definition, Array.Empty<(string, long)>(), none),
+            ("g42_play.bin", NineteenFortyTwoGame.Definition, new[] { ("score", 0L), ("lives", 3), ("rolls", 3), ("stage", 24), ("triple", 0) }, none),
+            ("g42_play_yyy.bin", NineteenFortyTwoGame.Definition, new[] { ("score", 0L), ("lives", 9), ("rolls", 3), ("stage", 20), ("triple", 0) }, none),
+            ("g43_title.bin", NineteenFortyThreeGame.Definition, new[] { ("score", 0L), ("top", 1_943), ("pace", 140) }, none),
+            ("g43_play.bin", NineteenFortyThreeGame.Definition, new[] { ("score", 0L), ("top", 1_943), ("lives", 3), ("loops", 3), ("stage", 1), ("pace", 140) }, none),
+            ("g43_bomber.bin", NineteenFortyThreeGame.Definition, new[] { ("score", 0L), ("lives", 3), ("loops", 3), ("stage", 2), ("pace", 140) }, none),
+            ("g43_over.bin", NineteenFortyThreeGame.Definition, new[] { ("score", 300L), ("top", 1_943), ("lives", 0), ("stage", 1) }, none),
+            ("cmd_title.bin", CommandoGame.Definition, new[] { ("high", 9_000L) }, none),
+            ("cmd_play.bin", CommandoGame.Definition, new[] { ("score", 0L), ("high", 9_000), ("men", 5), ("grenades", 5), ("rows", 175), ("gate", 20), ("area", 0) }, none),
+            ("cmd_area2.bin", CommandoGame.Definition, new[] { ("men", 5L), ("grenades", 5), ("rows", 166), ("gate", 20), ("area", 1) }, none),
+            ("cmd_area3.bin", CommandoGame.Definition, new[] { ("men", 5L), ("grenades", 5), ("rows", 166), ("gate", 20), ("area", 3) }, none),
+            ("pf_title.bin", PitfallAdvGame.Definition, new[] { ("walk1", 20L), ("walk2", 30), ("walk3", 42), ("walk4", 20), ("pause", 8000), ("line", 940) }, none),
+            ("pf_play.bin", PitfallAdvGame.Definition, new[] { ("walk1", 20L), ("walk2", 30), ("walk3", 42), ("walk4", 20), ("pause", 8000), ("line", 2750) }, none),
+            ("pf2_title.bin", PitfallIIGame.Definition, Array.Empty<(string, long)>(), none),
+            ("pf2_play.bin", PitfallIIGame.Definition, new[] { ("score", 4_000L), ("crossscreen", 1), ("crosslevel", 1), ("screen", 1), ("level", 1) }, none),
+            ("pf2_play_yyy.bin", PitfallIIGame.Definition, new[] { ("score", 4_000L), ("level", 1) }, new[] { ("harmless", PatchState.On) }),
+            ("river_title.bin", RiverRaidGame.Definition, new[] { ("jets", 4L), ("score", 0), ("bridge", 1), ("section", 1) }, none),
+            ("river_play.bin", RiverRaidGame.Definition, new[] { ("jets", 3L), ("fuel", 250), ("score", 0), ("bridge", 1), ("section", 1), ("otherjets", 4), ("otherscore", 0) }, none),
+            ("river_play_yyy.bin", RiverRaidGame.Definition, new[] { ("jets", 4L), ("fuel", 255), ("bridge", 1) }, new[] { ("planes", PatchState.On), ("fuel", PatchState.On), ("enemies", PatchState.On), ("bridges", PatchState.On), ("everything", PatchState.On) }),
+            ("spy_title.bin", SpyHunterGame.Definition, new[] { ("score", 25L), ("high", 25), ("timer", 994), ("cars", 1) }, none),
+            ("spy_play.bin", SpyHunterGame.Definition, new[] { ("score", 150L), ("high", 900), ("timer", 931), ("cars", 1), ("missiles", 0), ("smoke", 0), ("oil", 0) }, none),
+            ("spy_boat.bin", SpyHunterGame.Definition, new[] { ("score", 11_900L), ("high", 11_900), ("timer", 288), ("cars", 1) }, none),
         })
         {
             string path = folder is null ? file : Path.Combine(folder, file);
@@ -299,6 +335,10 @@ internal static class Program
                 Check.That(ram.AsSpan(RaidOverMoscowGame.ShortcutAddress, 5).SequenceEqual(RaidOverMoscowGame.ShortcutCode) && ram[RaidOverMoscowGame.MarkerAddress] == 0, file + ": stage shortcuts");
             if (game == JetSetWillyGame.Definition) JetSetWillyDump(file, ram);
             if (game == CentauriAllianceGame.Definition) CentauriAllianceDump(file, ram);
+            if (game == NineteenFortyThreeGame.Definition)
+                Check.Equal(file is "g43_play.bin" or "g43_bomber.bin", NineteenFortyThreeGame.InFlight(ram), file + ": whether a game is being flown");
+            if (game == CommandoGame.Definition) Check.Equal(file != "cmd_title.bin", CommandoGame.InPlay(ram), file + ": whether a game is under way");
+            if (game == RiverRaidGame.Definition) Check.Equal(file != "river_title.bin", RiverRaidGame.InPlay(ram), file + ": whether a game is under way");
             if (game == MasterOfMagicGame.Definition && file == "mom_play.bin")
                 // $1B86: LDA $3F70 / CMP #x / BNE / LDA $3FB0 / CMP #y / BNE / LDA #$7B / STA $03C7, after the Amulet is put down.
                 Check.That(Convert.ToHexString(ram, 0x1B86, 19) == $"AD703FC9{MasterOfMagicGame.PedestalX:X2}D00CADB03FC9{MasterOfMagicGame.PedestalY:X2}D005A9{MasterOfMagicGame.QuestDone:X2}8DC703",
@@ -315,5 +355,9 @@ internal static class Program
                 Check.That(characters[item.Y * AsteroidMap.Width + item.X] is >= 0x60 and <= 0x65, $"{file}: uranium piece {item.Index + 1} is where the map shows it");
             Check.Equal((byte)0x97, ram[0x4D27 + characters[AsteroidMap.Exit.Y * AsteroidMap.Width + AsteroidMap.Exit.X]], file + ": the exit pad is where the map shows it");
         }
+
+        // Remember's cheat menu has River Raid's code in memory already. The trainer must wait for the game itself.
+        string menu = folder is null ? "river_menu.bin" : Path.Combine(folder, "river_menu.bin");
+        if (File.Exists(menu)) Check.That(!RiverRaidGame.Definition.Matches(File.ReadAllBytes(menu)), "river_menu.bin: the trainer waits for the game, not Remember's menu");
     }
 }

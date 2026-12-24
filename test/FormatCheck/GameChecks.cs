@@ -1,5 +1,6 @@
 using BardsTaleTrainer.Game;
 using CentauriAllianceTrainer.Game;
+using CommandoTrainer.Game;
 using C64Trainers.Core.Games;
 using C64Trainers.Core.Memory;
 using GhostbustersTrainer.Game;
@@ -13,9 +14,15 @@ using KungFuMasterTrainer.Game;
 using LastNinjaTrainer.Game;
 using MasterOfMagicTrainer.Game;
 using MovieMonsterTrainer.Game;
+using NineteenFortyThreeTrainer.Game;
+using NineteenFortyTwoTrainer.Game;
 using PhantomsOfTheAsteroidTrainer.Game;
+using PitfallAdvTrainer.Game;
+using PitfallIITrainer.Game;
 using PitstopIITrainer.Game;
 using RaidOverMoscowTrainer.Game;
+using RiverRaidTrainer.Game;
+using SpyHunterTrainer.Game;
 using TransformersTrainer.Game;
 
 namespace FormatCheck;
@@ -42,6 +49,13 @@ internal static class GameChecks
         KarateChampGame.Definition,
         PitstopIIGame.Definition,
         LastNinjaGame.Definition,
+        NineteenFortyTwoGame.Definition,
+        NineteenFortyThreeGame.Definition,
+        CommandoGame.Definition,
+        PitfallAdvGame.Definition,
+        PitfallIIGame.Definition,
+        RiverRaidGame.Definition,
+        SpyHunterGame.Definition,
     };
 
     /// <summary>Rules every definition must obey.</summary>
@@ -795,5 +809,343 @@ internal static class GameChecks
 
         memory.Broken = true;
         Check.That((await heal.Run(session, default)).Contains("no longer") && (await defeat.Run(session, default)).Contains("no longer"), "notices that the game has gone");
+    }
+    public static async Task NineteenFortyTwo()
+    {
+        var game = NineteenFortyTwoGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction rolls = game.Actions[0], triple = game.Actions[1], wingmen = game.Actions[2], bomb = game.Actions[3], skip = game.Actions[4];
+        GameField lives = game.Field("lives"), rollsLeft = game.Field("rolls");
+
+        (ram[0x6F], ram[0x70]) = (2, 0xFF);
+        Check.That(lives.Read(ram) == 3 && rollsLeft.Read(ram) == 0, "lives and rolls are kept as one less than the number shown");
+        Check.That(session.Set(lives, 1) && ram[0x6F] == 0 && session.Set(rollsLeft, 0) && ram[0x70] == 0xFF, "one life is stored as 0 and no rolls as $FF");
+        Check.That((await rolls.Run(session, default)).Contains("Three rolls") && ram[0x70] == 2 && ram[0x443E] == 0x1C && ram[0x4440] == 0x1C, "refill rolls sets the count and lights the row");
+
+        Check.That((await triple.Run(session, default)).Contains("No plane") && (await wingmen.Run(session, default)).Contains("No plane")
+            && (await bomb.Run(session, default)).Contains("No plane") && (await skip.Run(session, default)).Contains("No plane")
+            && ram[0x97] == 0 && ram[0x6A] == 0, "the other buttons wait for a plane in the air");
+
+        (ram[NineteenFortyTwoGame.RunningAddress], ram[0x3E], ram[0x40], ram[0x6F], ram[0xAA]) = (1, 1, 24, 2, 1);
+        Check.That((await triple.Run(session, default)).Contains("fitted") && ram[0x97] == 1, "triple shot");
+        Check.That((await wingmen.Run(session, default)).Contains("Two wingmen") && ram[0xCCF7] == 1 && ram[0xCCF8] == 1 && ram[0x97] == 0 && ram[0xBC] == 1
+            && ram[0xAE] == 0x3B && ram[0xAC] == 0x1A && ram[0xB4] == 0x1E && ram[0xB5] == 0x1E, "call wingmen puts the triple shot aside and widens the plane's limits");
+        Check.That((await wingmen.Run(session, default)).Contains("already"), "wingmen aren't called twice");
+        (ram[0xCCF8], ram[0xAC]) = (0, 0x2D);
+        Check.That((await wingmen.Run(session, default)).Contains("missing") && ram[0xCCF8] == 1 && ram[0xAC] == 0x1A, "a lost wingman is replaced");
+        ram[0xBC] = 0;
+        Check.That((await triple.Run(session, default)).Contains("put aside") && ram[0x97] == 0 && ram[0xBC] == 1, "with wingmen the triple shot is put aside, as the game does");
+
+        // Slot 0 is on screen, slot 1 is still waiting to fly in, slot 2 is exploding already, slot 10 is the large plane.
+        (ram[0xCE51], ram[0xCE52], ram[0xCE5D + 16], ram[0xCE53], ram[0xCDC0], ram[0xCDCC], ram[0xCE5B]) = (1, 1, 9, 1, 1, 7, 1);
+        string bombed = await bomb.Run(session, default);
+        Check.That(bombed.Contains("2 planes") && ram[0xCDBE] == 1 && ram[0xCDBF] == 0 && ram[0xCDCC] == 7 && ram[0xCDC8] == 1, "smart bomb blows up what is on screen and nothing else: " + bombed);
+        Check.That((await bomb.Run(session, default)).Contains("nothing"), "and reports when there is nothing left");
+
+        ram[0xC2] = 4;
+        string skipped = await skip.Run(session, default);
+        Check.That(skipped.Contains("23 stages left") && skipped.Contains("Midway") && ram[0x40] == 23 && ram[0xC2] == 0 && ram[0x6F] == 3
+            && ram[0x6A] == 1 && ram[0x6B] == 1 && ram[0x6C] == 0 && ram[0x3E] == 0, "skip lowers the stage and pays back the life the game will take: " + skipped);
+        Check.That((await skip.Run(session, default)).Contains("No plane"), "no second skip while the plane is down");
+        (ram[0x6A], ram[0x40], ram[0x6F]) = (0, 1, 2);
+        session.SetPatch(game.Patch("lives"), true);
+        Check.That((await skip.Run(session, default)).Contains("stage 24") && ram[0x40] == 24 && ram[0xAA] == 2 && ram[0x6F] == 2, "from the last stage it goes round again, and adds no life when none will be taken");
+        session.SetPatch(game.Patch("lives"), false);
+        (ram[0x6A], ram[0x42]) = (0, 1);
+        Check.That((await skip.Run(session, default)).Contains("landing") && (await wingmen.Run(session, default)).Contains("landing") && ram[0x6A] == 0, "nothing is skipped or called while the plane lands");
+        Check.That(NineteenFortyTwoGame.AreaName(24) == "Midway" && NineteenFortyTwoGame.AreaName(17) == "Marshall" && NineteenFortyTwoGame.AreaName(1) == "the final area", "area names follow the stage number");
+
+        memory.Broken = true;
+        Check.That((await rolls.Run(session, default)).Contains("no longer") && (await skip.Run(session, default)).Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task NineteenFortyThree()
+    {
+        var game = NineteenFortyThreeGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction refill = game.Actions[0], carrier = game.Actions[1];
+        const int vector = NineteenFortyThreeGame.InterruptVectorAddress, piece = NineteenFortyThreeGame.MapPieceAddress,
+            sea = NineteenFortyThreeGame.SeaRowsAddress, rows = NineteenFortyThreeGame.PieceRowsAddress, row = NineteenFortyThreeGame.Row;
+
+        // On the title screen the interrupt vector points elsewhere, and the cells of the symbols hold the score table.
+        Check.That((await refill.Run(session, default)).Contains("Start a game") && (await carrier.Run(session, default)).Contains("Start a game")
+            && memory.Writes.Count == 0, "buttons refuse when no game is being flown");
+
+        (ram[vector], ram[vector + 1]) = (NineteenFortyThreeGame.GameInterrupt & 0xFF, NineteenFortyThreeGame.GameInterrupt >> 8);
+        (ram[0x70], ram[0x71]) = (1, 0);
+        Check.That((await refill.Run(session, default)).Contains("Three planes") && ram[0x70] == 3 && ram[0x71] == 3
+            && NineteenFortyThreeGame.LifeSymbols.All(a => ram[a] == NineteenFortyThreeGame.LifeTop && ram[a + row] == NineteenFortyThreeGame.LifeBottom)
+            && NineteenFortyThreeGame.LoopSymbols.All(a => ram[a] == NineteenFortyThreeGame.LoopTop && ram[a + row] == NineteenFortyThreeGame.LoopBottom),
+            "refill gives three planes and three loops and draws their symbols");
+
+        // A made-up map of ten pieces: carriers at 1 and 6, the island with the airfield at 4.
+        ram[NineteenFortyThreeGame.PieceCountAddress] = 11;
+        for (int i = 1; i <= 10; i++)
+        {
+            int address = i is 1 or 6 ? NineteenFortyThreeGame.CarrierPiece : i == 4 ? NineteenFortyThreeGame.AirfieldPiece : 0x6900 + i;
+            (ram[NineteenFortyThreeGame.PieceTableAddress + 2 * i], ram[NineteenFortyThreeGame.PieceTableAddress + 2 * i + 1]) = ((byte)address, (byte)(address >> 8));
+        }
+        (ram[piece], ram[sea], ram[rows]) = (2, 30, 7);
+        Check.That((await carrier.Run(session, default)).Contains("open sea") && ram[piece] == 2 && ram[sea] == 30, "next carrier refused while an island is scrolling in");
+        ram[rows] = 0;
+        Check.That((await carrier.Run(session, default)).Contains("next carrier") && ram[piece] == 5 && ram[sea] == 0, "next carrier passes the airfield and stops one piece short of the carrier");
+        (ram[piece], ram[sea]) = (6, 20);
+        Check.That((await carrier.Run(session, default)).Contains("only just landed") && ram[sea] == 20, "next carrier refused straight after a landing");
+        (ram[piece], ram[sea]) = (8, 20);
+        Check.That((await carrier.Run(session, default)).Contains("next carrier") && ram[piece] == 10 && ram[sea] == 0, "with no carrier left on the lap it goes to the end of the map");
+        ram[piece] = 0xFF;
+        Check.That((await carrier.Run(session, default)).Contains("Start a game"), "next carrier refused before the map has started");
+
+        var lives = game.Field("lives");
+        Check.That(lives.Clamp(9) == 3 && lives.Clamp(0) == 1 && game.Field("loops").Clamp(9) == 3, "lives and loops stay within the three symbols the game can draw");
+
+        memory.Broken = true;
+        Check.That((await refill.Run(session, default)).Contains("no longer") && (await carrier.Run(session, default)).Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task Commando()
+    {
+        var game = CommandoGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction finish = game.Actions[0], gate = game.Actions[1], grenades = game.Actions[2], men = game.Actions[3];
+
+        var area = game.Field("area");
+        Check.That(area.Show(0) == "1st" && area.Show(1) == "2nd" && area.Show(3) == "3rd" && area.Show(2) == "–" && area.Show(5) == "2nd (round 2)", "area names");
+        Check.That(game.Field("score").Clamp(12_345) == 12_300, "score is kept in hundreds");
+
+        // No panel on screen: the title screen.
+        Check.That((await finish.Run(session, default)).Contains("Start a game") && (await gate.Run(session, default)).Contains("Start a game")
+            && (await grenades.Run(session, default)).Contains("Start a game") && (await men.Run(session, default)).Contains("Start a game")
+            && memory.Writes.Count == 0, "buttons do nothing on the title screen");
+
+        CommandoGame.ScoreLabel.CopyTo(ram, CommandoGame.PanelAddress);
+        Check.That(CommandoGame.InPlay(ram), "the panel marks a game in play");
+        (ram[0x04FF], ram[0x0500]) = (0x03, 2);
+        Check.That((await grenades.Run(session, default)).Contains("99") && ram[0x04FF] == 0x99
+            && ram[CommandoGame.PanelGrenadesAddress] == 0x2A && ram[CommandoGame.PanelGrenadesAddress + 1] == 0x2A, "refill grenades, on the panel too");
+        Check.That((await men.Run(session, default)).Contains("nine") && ram[0x0500] == 9
+            && ram[CommandoGame.PanelMenAddress] == 0x21 && ram[CommandoGame.PanelMenAddress + 1] == 0x2A, "nine men, on the panel too");
+
+        // A list of fixed objects as the 1st area has it at $1C3E: the rows at which they appear, ending in $FF.
+        (ram[CommandoGame.ObjectRowsPointer], ram[CommandoGame.ObjectRowsPointer + 1]) = (0x3E, 0x1C);
+        new byte[] { 0x9E, 0x50, 0x11, 0x01, 0x00, 0xFF }.CopyTo(ram, 0x1C3E);
+        (ram[0x0403], ram[0x04EF]) = (0xAF, 20);
+        Check.That((await gate.Run(session, default)).Contains("few steps") && ram[0x0403] == CommandoGame.GateApproachRow
+            && ram[CommandoGame.ObjectIndexAddress] == 3 && ram[0x04EF] == 20, "go to the gate moves the row and the object list, and leaves the soldiers to come");
+        Check.That((await gate.Run(session, default)).Contains("already"), "go to the gate isn't repeated");
+
+        ram[CommandoGame.DeadAddress] = 1;
+        Check.That((await finish.Run(session, default)).Contains("down") && ram[0x04EF] == 20, "finish refused while Super Joe is down");
+        ram[CommandoGame.DeadAddress] = 0;
+        session.Freeze(game.Field("gate"), 20);
+        Check.That((await finish.Run(session, default)).Contains("Unfreeze") && ram[0x04EF] == 20, "finish refused while the soldier count is frozen");
+        session.Unfreeze(game.Field("gate"));
+        ram[0x0403] = 0x60;
+        Check.That((await finish.Run(session, default)).Contains("won") && ram[0x0403] == 0 && ram[0x04EF] == 0, "finish this area");
+        (ram[0x04EF], ram[CommandoGame.GateSoldiersAliveAddress]) = (5, 2);
+        Check.That((await finish.Run(session, default)).Contains("on screen") && ram[0x04EF] == 0, "finish says when gate soldiers are still about");
+        ram[CommandoGame.FinishingAddress] = 1;
+        Check.That((await finish.Run(session, default)).Contains("already") && (await gate.Run(session, default)).Contains("already"), "nothing more once he is on his way");
+
+        memory.Broken = true;
+        Check.That((await finish.Run(session, default)).Contains("no longer") && (await gate.Run(session, default)).Contains("no longer")
+            && (await grenades.Run(session, default)).Contains("no longer") && (await men.Run(session, default)).Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task PitfallAdv()
+    {
+        var game = PitfallAdvGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction answer = game.Actions[0], shorten = game.Actions[1], restore = game.Actions[2];
+
+        string Ascii(int address, int count) => System.Text.Encoding.ASCII.GetString(ram, address, count);
+
+        var line = game.Field("line");
+        Check.That(line.Show(2340) == "5.CLIMB DOWN OR GO ON?" && line.Show(940) == "PRESS RETURN TO START" && line.Show(4940) == "Final score" && line.Show(1350) == "Line 1350",
+            "the BASIC line is shown as the question on screen");
+        Check.That(PitfallAdvGame.Questions.All(q => q.Answer.Length < 10) && PitfallAdvGame.Questions.Select(q => q.Line).Distinct().Count() == PitfallAdvGame.Questions.Count,
+            "every answer and its RETURN fit the ten-key buffer, and no INPUT line is listed twice");
+
+        // BASIC is at line 2340 (question 5), waiting at an INPUT with nothing typed: the cursor is where the INPUT began.
+        (ram[PitfallAdvGame.CurrentLineAddress], ram[PitfallAdvGame.CurrentLineAddress + 1]) = (0x24, 0x09);
+        (ram[PitfallAdvGame.InputRowAddress], ram[PitfallAdvGame.InputColumnAddress], ram[PitfallAdvGame.CursorRowAddress], ram[PitfallAdvGame.CursorColumnAddress]) = (16, 22, 16, 22);
+        Check.That((await answer.Run(session, default)).Contains("DOWN") && Ascii(PitfallAdvGame.KeyBufferAddress, 5) == "DOWN\r" && ram[PitfallAdvGame.KeyCountAddress] == 5,
+            "the answer to question 5 and a RETURN go into the keyboard buffer");
+
+        ram[PitfallAdvGame.KeyCountAddress] = 0;
+        ram[PitfallAdvGame.CursorColumnAddress] = 24;
+        Check.That((await answer.Run(session, default)).Contains("Delete") && ram[PitfallAdvGame.KeyCountAddress] == 0, "nothing is typed after letters of the player's own");
+        ram[PitfallAdvGame.CursorColumnAddress] = 22;
+        ram[PitfallAdvGame.DirectModeAddress] = 0x80;
+        Check.That((await answer.Run(session, default)).Contains("isn't asking") && ram[PitfallAdvGame.KeyCountAddress] == 0, "nothing is typed at the READY prompt");
+        ram[PitfallAdvGame.DirectModeAddress] = 0;
+        (ram[PitfallAdvGame.CurrentLineAddress], ram[PitfallAdvGame.CurrentLineAddress + 1]) = (0x46, 0x05);
+        Check.That((await answer.Run(session, default)).Contains("isn't asking") && ram[PitfallAdvGame.KeyCountAddress] == 0, "nothing is typed during a walk (line 1350)");
+        (ram[PitfallAdvGame.CurrentLineAddress], ram[PitfallAdvGame.CurrentLineAddress + 1]) = (0xAC, 0x03);
+        Check.That((await answer.Run(session, default)).Contains("RETURN") && ram[PitfallAdvGame.KeyBufferAddress] == 13 && ram[PitfallAdvGame.KeyCountAddress] == 1, "the start prompt (line 940) gets a RETURN alone");
+
+        Check.That((await shorten.Run(session, default)).Contains("one step") && Ascii(0x1223, 2) == "01" && Ascii(0x19E7, 2) == "01"
+            && Ascii(0x25F9, 2) == "01" && Ascii(0x2EC6, 2) == "01", "shorten every walk writes 01 into the four FOR lines");
+        Check.That((await restore.Run(session, default)).Contains("42") && Ascii(0x1223, 2) == "20" && Ascii(0x19E7, 2) == "30"
+            && Ascii(0x25F9, 2) == "42" && Ascii(0x2EC6, 2) == "20", "restore the walks writes 20, 30, 42 and 20");
+
+        memory.Broken = true;
+        Check.That((await answer.Run(session, default)).Contains("no longer") && (await shorten.Run(session, default)).Contains("no longer") && (await restore.Run(session, default)).Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task PitfallII()
+    {
+        var game = PitfallIIGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction cross = game.Actions[0], rhonda = game.Actions[1], left = game.Actions[4];
+        GameField score = game.Field("score"), level = game.Field("level");
+
+        (ram[0x1C], ram[0x1D], ram[0x1E]) = (2, 14, 5);
+        Check.That(level.Read(ram) == 15 && game.Field("crosslevel").Encode(27)[0] == 29 && game.Field("crossscreen").Encode(8)[0] == 7, "screens and levels are counted from 1");
+        ram[0x1E] = 1;
+        Check.That(level.Read(ram) == 14 && level.Read(new byte[C64.RamSize]) is null, "the rows move up once the scroll reaches 2, and nonsense is no level");
+
+        Check.That((await rhonda.Run(session, default)).Contains("Start a game") && memory.Writes.Count == 0, "a move is refused before a game starts");
+        ram[PitfallIIGame.GameStateAddress] = PitfallIIGame.Playing;
+        ram[PitfallIIGame.PauseAddress] = 0x80;
+        Check.That((await rhonda.Run(session, default)).Contains("paused") && memory.Writes.Count == 0, "and while the game is paused");
+        ram[PitfallIIGame.PauseAddress] = 0;
+
+        // A stand-in for the game: finish the change of screen with Harry at the screen's edge, then end the flight at
+        // the cross. Every frame of the flight costs 7 points unless the instruction that takes them is patched.
+        using var stop = new CancellationTokenSource();
+        var machine = Task.Run(async () =>
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                if (ram[PitfallIIGame.RedrawAddress] != 0)
+                {
+                    ram[PitfallIIGame.ScreenAddress] = ram[PitfallIIGame.NextScreenAddress];
+                    ram[PitfallIIGame.HarryXAddress] = 0x16;
+                    ram[PitfallIIGame.RedrawAddress] = 0;
+                }
+                else if (ram[PitfallIIGame.HarryStateAddress] == PitfallIIGame.Flying)
+                {
+                    if (ram[0x9C31] == 0x07) score.Encode(Math.Max(0, score.Read(ram)!.Value - 7)).CopyTo(ram, score.Address);
+                    if (ram[PitfallIIGame.ScreenAddress] == ram[PitfallIIGame.CrossScreenAddress] && ram[PitfallIIGame.HarryXAddress] == PitfallIIGame.CrossX)
+                        ram[PitfallIIGame.HarryStateAddress] = 0;
+                }
+                await Task.Delay(2);
+            }
+        });
+
+        // A new game: 4,000 points, the cross on screen 1, level 1, the river drawn on screen row 20.
+        score.Encode(4000).CopyTo(ram, score.Address);
+        (ram[PitfallIIGame.CrossScreenAddress], ram[PitfallIIGame.CrossLevelAddress], ram[PitfallIIGame.WaterRowAddress]) = (0, 3, 20);
+        string said = await rhonda.Run(session, default);
+        Check.That(said.Contains("screen 4, level 6") && Convert.ToHexString(ram, PitfallIIGame.PositionAddress, 6) == "317F03010608"
+            && ram[PitfallIIGame.ScreenAddress] == 3 && ram[PitfallIIGame.HarryStateAddress] == 0 && ram[PitfallIIGame.WaterRowAddress] == 0xC0
+            && ram[PitfallIIGame.EnteredFromAddress] == 1, "go to Rhonda: " + said);
+        Check.That(score.Read(ram) == 4000 && game.Field("crossscreen").Read(ram) == 1 && game.Field("crosslevel").Read(ram) == 1
+            && game.Field("screen").Read(ram) == 4 && level.Read(ram) == 6, "the move costs nothing and puts back the cross Harry touched last");
+        Check.Equal(PatchState.Off, game.Patch("score").GetState(ram), "the cheat the move borrowed is off again");
+
+        session.Set(game.Field("crossscreen"), 8);
+        session.Set(game.Field("crosslevel"), 5);
+        said = await cross.Run(session, default);
+        Check.That(said.Contains("screen 8, level 5") && Convert.ToHexString(ram, PitfallIIGame.PositionAddress, 6) == "317F07010508"
+            && ram[PitfallIIGame.ScreenAddress] == 7 && ram[PitfallIIGame.CrossScreenAddress] == 7 && score.Read(ram) == 4000, "go to the cross set on the Values tab: " + said);
+        // While Harry stands on a real cross the game writes it back, so a frozen value is what the player means.
+        session.Freeze(game.Field("crossscreen"), 3);
+        session.Freeze(game.Field("crosslevel"), 27);
+        session.SetPatch(game.Patch("score"), true);
+        said = await cross.Run(session, default);
+        Check.That(said.Contains("screen 3, level 27") && ram[PitfallIIGame.ScreenAddress] == 2 && ram[PitfallIIGame.PositionAddress + 4] == 27
+            && game.Patch("score").GetState(ram) == PatchState.On, "a frozen cross is where the button goes, and a cheat that was on stays on: " + said);
+        session.SetPatch(game.Patch("score"), false);
+        session.Unfreeze(game.Field("crossscreen"));
+        session.Unfreeze(game.Field("crosslevel"));
+        stop.Cancel();
+        await machine;
+
+        // A little cavern: Quickclaw and the rat on level 2, a gold bar found on screen 1 and one left on screen 8, Rhonda and the diamond.
+        var map = ram.AsSpan(PitfallIIGame.ObjectMapAddress, PitfallIIGame.Levels * PitfallIIGame.Screens);
+        (map[1 * 8 + 0], map[1 * 8 + 1], map[4 * 8 + 0], map[25 * 8 + 7], map[5 * 8 + 3], map[14 * 8 + 1]) = (0x10, 0x04, 0x40, 0x32, 0x20, 0x50);
+        ram[PitfallIIGame.FoundAddress + 4] = 0x01;
+        said = await left.Run(session, default);
+        Check.That(said.StartsWith("1 of 2 gold bars found; the nearest one left is on screen 8, level 26.") && said.Contains("Quickclaw (screen 1, level 2)")
+            && said.Contains("the cave rat (screen 2, level 2)") && said.Contains("Rhonda (screen 4, level 6)") && said.Contains("the Raj diamond (screen 2, level 15)"), "what is left: " + said);
+        ram[PitfallIIGame.RatFoundAddress] |= PitfallIIGame.RatFoundMask;
+        ram[PitfallIIGame.FoundAddress + 25] = 0x80;
+        foreach (var flags in game.Flags) session.SetFlag(flags, flags.Items[0], true);
+        said = await left.Run(session, default);
+        Check.That(said == "2 of 2 gold bars found. Everything else has been found." && (ram[PitfallIIGame.RatFoundAddress] & 0x03) == 0x02, "the found marks are the game's own, and the rat's is left alone: " + said);
+
+        memory.Broken = true;
+        Check.That((await cross.Run(session, default)).Contains("no longer") && (await rhonda.Run(session, default)).Contains("no longer")
+            && (await left.Run(session, default)).Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task RiverRaid()
+    {
+        var game = RiverRaidGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction refuel = game.Actions[0], jets = game.Actions[1], clear = game.Actions[2];
+
+        var score = game.Field("score");
+        Check.That(score.Clamp(12_345) == 12_340 && session.Set(score, 123_456) && Convert.ToHexString(ram, 0x73, 3) == "012345", "the score is kept in tens, high pair first");
+        Check.That(session.Set(game.Field("bridge"), 123) && ram[0x71] == 0x01 && ram[0x72] == 0x23, "the bridge number is packed decimal");
+
+        // The made-up image has 0 in the state byte, which is a jet in flight.
+        (ram[0x6B], ram[RiverRaidGame.FuelFractionAddress]) = (10, 3);
+        Check.That((await refuel.Run(session, default)).Contains("filled") && ram[0x6B] == 255 && ram[RiverRaidGame.FuelFractionAddress] == 255, "refuel fills the tank and its fraction");
+
+        ram[RiverRaidGame.StateAddress] = RiverRaidGame.NoGame;
+        Check.That((await jets.Run(session, default)).Contains("Start a game") && ram[0x7A] == 0 && ram[RiverRaidGame.PanelJetsAddress] == 0, "nine jets refused while no game is on");
+        Check.That((await clear.Run(session, default)).Contains("Start a game"), "clear the river refused while no game is on");
+        ram[RiverRaidGame.StateAddress] = 0x31;
+        Check.That((await jets.Run(session, default)).Contains("Nine") && ram[0x7A] == 9 && ram[RiverRaidGame.PanelJetsAddress] == RiverRaidGame.PanelZero + 9, "nine jets in reserve, on the panel too");
+
+        Check.That((await clear.Run(session, default)).Contains("no enemy"), "clear the river with nothing on screen");
+        // A ship, a helicopter, a fuel depot, a bridge and an explosion that is already running.
+        new byte[] { 13, 9, 15, 14, 3 }.CopyTo(ram, RiverRaidGame.ObjectTypesAddress + 4);
+        ram[RiverRaidGame.ObjectTimersAddress + 8] = 2;
+        Check.That((await clear.Run(session, default)).Contains("2 enemy craft")
+            && ram.AsSpan(RiverRaidGame.ObjectTypesAddress + 4, 5).SequenceEqual(new byte[] { RiverRaidGame.Explosion, RiverRaidGame.Explosion, 15, 14, 3 })
+            && ram[RiverRaidGame.ObjectTimersAddress + 4] == RiverRaidGame.ExplosionSteps && ram[RiverRaidGame.ObjectTimersAddress + 5] == RiverRaidGame.ExplosionSteps
+            && ram[RiverRaidGame.ObjectTimersAddress + 6] == 0 && ram[RiverRaidGame.ObjectTimersAddress + 8] == 2,
+            "clear the river blows up enemy craft and nothing else");
+        // The timer must be in place before the type, or the game would run the explosion for most of a minute.
+        var order = memory.Writes.Select(w => w.Address).ToList();
+        Check.That(order.IndexOf(RiverRaidGame.ObjectTimersAddress + 4) < order.IndexOf(RiverRaidGame.ObjectTypesAddress + 4), "clear the river sets each timer before its explosion");
+
+        memory.Broken = true;
+        Check.That((await refuel.Run(session, default)).Contains("no longer") && (await jets.Run(session, default)).Contains("no longer") && (await clear.Run(session, default)).Contains("no longer"), "notices that the game has gone");
+    }
+
+    public static async Task SpyHunter()
+    {
+        var game = SpyHunterGame.Definition;
+        var (session, memory) = Fake.Session(game);
+        var ram = memory.Ram;
+        GameAction weapons = game.Actions[0], timer = game.Actions[1], reserve = game.Actions[2];
+
+        Check.That(game.Field("timer").Clamp(1500) == 999 && game.Field("cars").Clamp(9) == SpyHunterGame.FullReserve, "timer and reserve stop where the game's do");
+        // The game counts on below 0, from 9999 down, once the panel has changed to the reserve cars.
+        Check.That(game.Field("timer").Show(5_071) == "run out" && game.Field("timer").Show(578) == "578", "a timer that has run out is shown as run out");
+
+        // The demonstration plays with the same variables, so the buttons wait for a real game.
+        Check.That((await weapons.Run(session, default)).Contains("Start a game") && ram[0x00F6] == 0 && memory.Writes.Count == 0, "buttons refused during the demonstration");
+        ram[SpyHunterGame.GameModeAddress] = 1;
+        Check.That((await weapons.Run(session, default)).Contains("loaded") && ram[0x00F6] == SpyHunterGame.FullLoad && ram[0x00F7] == SpyHunterGame.FullLoad && ram[0x00F9] == SpyHunterGame.FullLoad, "load all special weapons");
+
+        (ram[0x4D01], ram[0x4D02], ram[SpyHunterGame.TimerExpiredAddress]) = (0x12, 0x00, 0xFF);
+        Check.That((await timer.Run(session, default)).Contains("999") && ram[0x4D01] == 0x99 && ram[0x4D02] == 0x09 && ram[SpyHunterGame.TimerExpiredAddress] == 0, "restart the free-car timer and make crashes free again");
+
+        Check.That((await reserve.Run(session, default)).Contains("6 cars") && ram[0x4D15] == SpyHunterGame.FullReserve, "fill the reserve");
+
+        memory.Broken = true;
+        Check.That((await weapons.Run(session, default)).Contains("no longer") && (await timer.Run(session, default)).Contains("no longer") && (await reserve.Run(session, default)).Contains("no longer"), "notices that the game has gone");
     }
 }

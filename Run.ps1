@@ -61,6 +61,13 @@ $trainers = @(
     [pscustomobject]@{ Name = 'Karate Champ';              Project = 'KarateChampTrainer';           Port = 2; Disk = 'KARATECH.D64' }
     [pscustomobject]@{ Name = 'Pitstop II';                Project = 'PitstopIITrainer';             Port = 2; Disk = 'PITSTOP2.T64' }
     [pscustomobject]@{ Name = 'The Last Ninja';            Project = 'LastNinjaTrainer';             Port = 2; Disk = 'LNINJA1A.D64' }
+    [pscustomobject]@{ Name = '1942';                      Project = 'NineteenFortyTwoTrainer';      Port = 2; Disk = '1942.D64' }
+    [pscustomobject]@{ Name = '1943: One Year After';      Project = 'NineteenFortyThreeTrainer';    Port = 2; Disk = '1943.T64' }
+    [pscustomobject]@{ Name = 'Commando';                  Project = 'CommandoTrainer';              Port = 2; Disk = 'Commando.t64' }
+    [pscustomobject]@{ Name = 'Pitfall Adv';               Project = 'PitfallAdvTrainer';            Port = 0; Disk = 'PITFALLA.T64' }
+    [pscustomobject]@{ Name = 'Pitfall II: Lost Caverns';  Project = 'PitfallIITrainer';             Port = 1; Disk = 'PITFALL2.T64' }
+    [pscustomobject]@{ Name = 'River Raid';                Project = 'RiverRaidTrainer';             Port = 1; Disk = 'RIVERRAI.D64' }
+    [pscustomobject]@{ Name = 'Spy Hunter';                Project = 'SpyHunterTrainer';             Port = 1; Disk = 'SPYH.D64' }
 )
 
 function Show-Menu {
