@@ -17,7 +17,8 @@ Read the [repository guidelines](../../AGENTS.md) first. The addresses, the code
 - The lives patch is `C5 9B` (`CMP $9B`). It works because A is always 0 there and the caller branches on the result. The well-known POKE puts `A5` there; a patch site knows only one patched form, so that shows as Unknown.
 - Health is two bytes, `$00C8` and the target `$00C7` that the bar moves toward. *Refill health* writes both.
 - `$03FA` is shurikens and `$03FB` smoke bombs. They were the wrong way round once. Throwing one of each settled it.
-- Triad's cheat puts back the last life at `$BD6D` when `$03F4` is set. That is outside the resident part, and the trainer leaves it alone.
+- Triad's menu makes the same change as the trainer: with limited lives off it runs `DEC $7887`, which gives `C5 9B`. The switch then shows as on. Keep the replacement bytes as they are, or the two will no longer agree.
+- `$03F4` is the apple's place in the inventory. The code at `$BD6D` that gives back the last life is the apple at work, not part of Triad's cheat.
 
 ## Testing
 
@@ -28,4 +29,4 @@ Read the [repository guidelines](../../AGENTS.md) first. The addresses, the code
 ## Not confirmed
 
 - Levels 3 to 6. The resident code was compared between levels 1 and 2 only.
-- Which objects you hold after starting on a later level from Triad's menu.
+- Which objects you hold after starting on levels 3 to 6 from Triad's menu. On level 2 you hold none, and without the pouch you can't pick any up.

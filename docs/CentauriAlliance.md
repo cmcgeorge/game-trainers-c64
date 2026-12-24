@@ -127,6 +127,8 @@ Each patch was compared with a control run from the same snapshot and the same k
 | Ransom buys a Dagger (price 40) at the Armory | Credits 4000 → 3960, Dagger in his items | 4000, Dagger in his items |
 | Walk onto an encounter square with the 1-in-16 test turned off | A battle starts | No battle |
 
+PSI also comes back by itself. With all seven members of a party in Lunabase set to 1, each gained a point about every 20 seconds of standing still and stopped at their maximum.
+
 ## Moving the party
 
 Writing `$F0` and `$F1` moves the party, but the view is drawn only after a key. The trainer therefore writes the position and then puts J and L (`$CA`, `$CC`) into the game's key buffer at `$0248`, with the count in `$DE` written last. The party turns left and back and the game draws the new place; anything on the square happens as if the party had walked in. It does this only while the walking loop is waiting for a key: the code at `$8400` is in place, `$C5` (set in Alliance HQ and in battle) is 0, `$D5` (set by the loop before it waits, cleared when an event starts) is 1, `$5D` (set while the character sheet is open) is 0, and no keys are waiting.

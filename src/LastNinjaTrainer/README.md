@@ -16,7 +16,7 @@ In the repository's main folder:
 
 ## Getting into the game
 
-1. Start with side A. Triad's menu offers limited lives on or off and a level to start on. Leave the lives alone and use the trainer's switch.
+1. Start with side A. Triad's menu offers limited lives on or off and a level to start on. Leave both alone: the trainer's switch does the same as turning limited lives off, and a game started on a later level can't be finished, because you have no pouch to put things in.
 2. When the game asks for another side, attach the next image in drive 8 (Alt+8 in VICE) and press fire.
 
 The trainer connects by itself once the game itself has loaded. The dot under its title turns green when it has. It stays connected when you change disks.
@@ -55,7 +55,7 @@ On the Values tab, type a number and press Set. Freeze holds it there.
 ## Worth knowing
 
 - RUN/STOP, which is Esc on a PC keyboard, costs you a life. It isn't pause: that is F7.
-- Triad's own lives cheat works in a different way, so the trainer's switch stays off when you use it. Both can be on.
+- Triad's own lives cheat makes the same change as *Unlimited lives*, so the trainer shows its switch as on when you use it. You can turn it off there too.
 - The published `POKE 30855,165` does the same job as *Unlimited lives*, but with other bytes. With the POKE in place the trainer says that its own switch isn't available.
 - Shurikens and smoke bombs have to be picked up before you can throw them. *Stock 99* sets only how many you have.
 - Space changes weapon, and F3 and F5 change the object in your hand.

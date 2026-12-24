@@ -53,6 +53,11 @@ Each pair of runs started from the same Stage 1 snapshot with the same input.
 | Pick up a torch pot while holding the sword | weapon `3` → `2` | weapon stays `3` (`weapon`) |
 | Trainer connected, all cheats on, actions invoked | | armour `$40`, clock `3:00`, weapon `3` / `5` |
 
+### Published POKEs
+
+- `POKE 7086,n` changes what a killed monster turns into (`$1BAE`, the operand of `LDA #$04`). The guide lists the values tried.
+- `POKE 4170,10` changes `$104A` from `$34` to `$0A`. It switches off every touch, not only the monsters': with it Arthur took no hits in 8.4 s, standing or walking, where the control run lost its armour or a life, but a key dropped on him wasn't picked up either (the control run took it). `POKE 4170,52` puts the old value back. The trainer's *Invincibility* patches the hit handler instead and doesn't have this fault.
+
 ## Actions
 
 - **Restore steel armour** writes `$40` to `$3527`.

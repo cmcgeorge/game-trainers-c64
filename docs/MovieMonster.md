@@ -33,6 +33,8 @@ Each special action checks its power first (`BMI` returns without acting), subtr
 
 Leaving the city at any edge ends the film (`$3617`). If `$1B` is set it first adds the objective's bonus. Escape and Beserk set `$1B` at the start (`$404B`, `$408A`); Lunch sets it when a bite takes hunger below zero (`$202B`); Search and Destroy set it when the young one or the landmark is found (`$2190`).
 
+Doing the job in Lunch, Search and Destroy pays 2,500 on the spot (`$202F`, `$218B`; *read only from code*). What leaving then adds was measured by running the exit routine once for each objective: Escape 2,500, Lunch 2,000, Search 0, Destroy 1,500, Beserk 2,500. Walking off an edge wasn't managed in VICE: about 240 seconds of game time in each of four directions didn't reach one.
+
 ## Patches
 
 | Cheat | Address | From → to | What the code did |

@@ -46,6 +46,10 @@ An earlier version of the trainer showed `$4ADA` as a carrying capacity. It is `
 | Stairs and the teleporter: cell `$B2` goes up a level (X - 32), `$B1` down (X + 32), `$A3` is the one-way teleporter | `$20CF`-`$2116` |
 | Weapons work from the **right** hand, `$4C01`. The game says "NOTHING IN RIGHT HAND TO FIGHT WITH", and its instructions say the same | text at `$8AD2`, `$B689` |
 | Player's blow: a random 0-31 plus 25, with bonuses, against `$4DC7`,X; damage is random up to the weapon's, plus 2 | `$2481`-`$2B98` |
+| The mace's +8 against Skeletons and Hellhounds is never given: it asks for one object to be `$16` and `$17` at once | `$2B63` |
+| Vampire 61 can't be hit without the Ring of Dexterity (Defence 60, best roll 56); 62 always is (Defence 25) | `$4DC7`,X |
+| Spells don't roll. Magic Missile leaves out only Vampire 61 and the Minotaur | `$3AD6` |
+| CTRL and R on the title screen record the next game as the demonstration, and F ends it | `$5BBA`; flag `$03D3`, buffer from `$A540`, end mark `$EF`. Tested: a recorded walk was played back by the next demonstration to the same square |
 | The Dagger of Death on the Minotaur and the Wooden Dagger on a Vampire do 30 | `$2B64`, `$2B81` |
 | Armour, helmet and rings `#16` (a curse) and `#17` count when carried, not only when worn | `$24F1`-`$253F` |
 | The shields never count: three comparisons in a row ask for one object to be 30, 31 and 32 at once | `$2541`-`$2564` |

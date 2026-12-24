@@ -87,22 +87,22 @@ endobj
 endobj
 17 0 obj
 <<
-/Border [ 0 0 0 ] /Contents () /Dest [ 75 0 R /Fit ] /Rect [ 540.324 518.1 552 531.1 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ] /Contents () /Dest [ 74 0 R /Fit ] /Rect [ 540.324 518.1 552 531.1 ] /Subtype /Link /Type /Annot
 >>
 endobj
 18 0 obj
 <<
-/Border [ 0 0 0 ] /Contents () /Dest [ 75 0 R /Fit ] /Rect [ 60 516 170.8695 528.6 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ] /Contents () /Dest [ 74 0 R /Fit ] /Rect [ 60 516 170.8695 528.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 19 0 obj
 <<
-/Border [ 0 0 0 ] /Contents () /Dest [ 75 0 R /Fit ] /Rect [ 540.324 491.1 552 504.1 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ] /Contents () /Dest [ 74 0 R /Fit ] /Rect [ 540.324 491.1 552 504.1 ] /Subtype /Link /Type /Annot
 >>
 endobj
 20 0 obj
 <<
-/Border [ 0 0 0 ] /Contents () /Dest [ 75 0 R /Fit ] /Rect [ 60 489 113.109 501.6 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ] /Contents () /Dest [ 74 0 R /Fit ] /Rect [ 60 489 113.109 501.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 21 0 obj
@@ -570,54 +570,47 @@ endobj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://mocagh.org/ea/bt1-manual.pdf)
->> /Border [ 0 0 0 ] /Rect [ 170.6785 174.9 311.9485 185.1 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 170.6785 161.4 311.9485 171.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 69 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://www.mocagh.org/ea/bt1-refcard.pdf)
->> /Border [ 0 0 0 ] /Rect [ 161.235 155.9 321.8595 166.1 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 161.235 142.4 321.8595 152.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 70 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://bardstaleonline.com/bt1/walkthrough/solution-from-interplay)
->> /Border [ 0 0 0 ] /Rect [ 140.189 136.9 390.565 147.1 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 140.189 123.4 390.565 133.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 71 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://discmaster.textfiles.com/view/7506/hackers_encyclopedia.iso/pc/softdox/bardsolv.doc)
->> /Border [ 0 0 0 ] /Rect [ 166.437 117.9 514.6055 128.1 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 166.437 104.4 514.6055 114.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 72 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://bardstale.poverellomedia.com/thebardstale-maps.html)
->> /Border [ 0 0 0 ] /Rect [ 293.937 98.9 523.998 109.1 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 293.937 85.4 523.998 95.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 73 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://www.bardstale.poverellomedia.com/thebardstale-cheats.html)
->> /Border [ 0 0 0 ] /Rect [ 192.158 79.9 447.2515 90.1 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 192.158 66.4 447.2515 76.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 74 0 obj
 <<
-/A <<
-/S /URI /Type /Action /URI (https://www.c64-wiki.com/wiki/The_Bard's_Tale)
->> /Border [ 0 0 0 ] /Rect [ 168.987 60.9 347.7335 71.1 ] /Subtype /Link /Type /Annot
->>
-endobj
-75 0 obj
-<<
-/Annots [ 68 0 R 69 0 R 70 0 R 71 0 R 72 0 R 73 0 R 74 0 R ] /Contents 156 0 R /MediaBox [ 0 0 612 792 ] /Parent 126 0 R /Resources <<
+/Annots [ 68 0 R 69 0 R 70 0 R 71 0 R 72 0 R 73 0 R ] /Contents 156 0 R /MediaBox [ 0 0 612 792 ] /Parent 126 0 R /Resources <<
 /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 
   /Trans <<
@@ -625,30 +618,37 @@ endobj
 >> /Type /Page
 >>
 endobj
+75 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://www.c64-wiki.com/wiki/The_Bard's_Tale)
+>> /Border [ 0 0 0 ] /Rect [ 168.987 725.4 347.7335 735.6 ] /Subtype /Link /Type /Annot
+>>
+endobj
 76 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://shrines.rpgclassics.com/pc/bardstale1/characters.shtml)
->> /Border [ 0 0 0 ] /Rect [ 184.576 725.4 418.4025 735.6 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 184.576 706.4 418.4025 716.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 77 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://crpgaddict.blogspot.com/2021/08/revisiting-bards-tale-1985.html)
->> /Border [ 0 0 0 ] /Rect [ 255.4405 706.4 522.8335 716.6 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 255.4405 687.4 522.8335 697.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 78 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://bt.readthedocs.io/en/latest/file_formats.html)
->> /Border [ 0 0 0 ] /Rect [ 156.713 687.4 346.637 697.6 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 156.713 668.4 346.637 678.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 79 0 obj
 <<
-/Annots [ 76 0 R 77 0 R 78 0 R ] /Contents 157 0 R /MediaBox [ 0 0 612 792 ] /Parent 126 0 R /Resources <<
+/Annots [ 75 0 R 76 0 R 77 0 R 78 0 R ] /Contents 157 0 R /MediaBox [ 0 0 612 792 ] /Parent 126 0 R /Resources <<
 /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 
   /Trans <<
@@ -663,7 +663,7 @@ endobj
 endobj
 81 0 obj
 <<
-/Author (Unofficial guide) /CreationDate (D:20261210173511-07'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261210173511-07'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author (Unofficial guide) /CreationDate (D:20261224061432-07'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261224061432-07'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject (The Bard's Tale: walkthrough, maps, cheats and strategy) /Title (The Bard's Tale Clue Book \(Commodore 64\)) /Trapped /False
 >>
 endobj
@@ -885,19 +885,19 @@ endobj
 endobj
 124 0 obj
 <<
-/Dest [ 75 0 R /Fit ] /Next 125 0 R /Parent 82 0 R /Prev 107 0 R /Title (7. Cheats and exploits)
+/Dest [ 74 0 R /Fit ] /Next 125 0 R /Parent 82 0 R /Prev 107 0 R /Title (7. Cheats and exploits)
 >>
 endobj
 125 0 obj
 <<
-/Dest [ 75 0 R /Fit ] /Parent 82 0 R /Prev 124 0 R /Title (8. Sources)
+/Dest [ 74 0 R /Fit ] /Parent 82 0 R /Prev 124 0 R /Title (8. Sources)
 >>
 endobj
 126 0 obj
 <<
 /Count 31 /Kids [ 4 0 R 21 0 R 23 0 R 24 0 R 26 0 R 27 0 R 28 0 R 29 0 R 30 0 R 31 0 R 
   32 0 R 34 0 R 35 0 R 37 0 R 39 0 R 41 0 R 43 0 R 45 0 R 47 0 R 49 0 R 
-  51 0 R 53 0 R 55 0 R 57 0 R 59 0 R 61 0 R 63 0 R 65 0 R 67 0 R 75 0 R 
+  51 0 R 53 0 R 55 0 R 57 0 R 59 0 R 61 0 R 63 0 R 65 0 R 67 0 R 74 0 R 
   79 0 R ] /Type /Pages
 >>
 endobj
@@ -1106,17 +1106,17 @@ GatUt95iQE'SZ;\'k^Qi#H>kD*Y'khP;i_X;Bp%;5o8B3(2^+;`.XH:l+\<:Z=Kk-/;)1k&FU2q;MVn1
 endobj
 156 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2569
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2585
 >>
 stream
-Gb!#\>Ar9+&q801R(#$_>F')2m-[f89tNQda`^VC'Nc2#BPM@'9p$nsa76o/(eV(S`uDLW4qn8(K-KLLbr6FoJe18)r-r#S>YUmk2M,TBP;u$N&B!Q2ge?#-Si'kEoO/`8c$Bpkj"q`A&B@q@N$1a?3"&Y=$T_,-N?F'd3$;?MF=%1.'f5ZrKaEqKf5cRaV=bIIE37;]kLq&SnHDVcL<2*EjGB[P&;>JjL>h"/5L7'8[6)hKZ7$&Xi8rYDZQP-[fcYhgWpL1KBpan>"$8m>6Mk[+0F5eJJbQpC"`R`iEu(.c!?WhkKsOPh+/hq)UEHR:douN?d4e++<=qW*<TI4F5j(lm"?cukTLD\53A>E,$&&Sj!=#&3B10JLi'e==SbL$40TI@`dc#E^V%CRt/5@D!Is2[(YW`H7%6EMfQ!c^Fi\B,fTU4)6'#p"AJclM!eLt7Z;g6+4T@OC%YkG,?^Q/5!Yf%"3)D*B)$DA6C%m(alE1P"^cXJ=g$L98@"[We<@%BTZ(f2&WV/jg^,q=\\([;@i^okgX.glcedgB<,3[g-!1)[lSOsV`ZJHn#4BEc79Z0;]s#-GlBWG5NC<rdl1)7Sj^dQjN&>73kS;E:kDBJ!HT'XOf+Ah`\j\e%8RR!(HqDL)>pOj-K$b711t[5L\%")'A+[[9`M%^!WrHLXnOP;I/KpL>D=NW2#u8QJ?o(C&h@9!U0Feh;dXSX):#/*TGJ"_USDofVpi[?eV(oZ/TIKN>7q\\rNC#,[rPKH*G-(5QjSd050!IR#;Lf`pg!9#qol?@ZSt\BWTdm-N)"V]ck"g%D%KH1'#)(gdKT).#**;u#Q[osFHYh9)["L*]2qY)PZR0!sF(^iLiQ8V%68=u]i=T$KQpoZE;Q67p7lWEHsCLue>pDZCm+Cg&=r/T\Q$H>[M8Uq9%$<U-r(r&n*7:msB2)<OX-%SI1)lMuAIG.C<NXlSU]!DP(T[Xjnf4u;HMfG<qhMS@ViXih&O/lq'?g((D19AAG#T1Bo4Vi&uBX.#U3!7[f,f9O/,oArNZdM8#h"C<e"\3j25KKj3j\?7_q.""jjetD1IULJjfGA(&6LeI(8J#1U$(>?*XcB'l"`'Pk!)tL->2!@0JKs>OA#4$r,:bW9oSVh)bF'jr,S>AGO9DO6=_UfN+=,6*eCoHUZ/%%Y-$3oYradQ'!"boXQ60jnX[S-G.-OVn40LM5&irp1m"V[oXF.$rNDs&,sY(2CH//1eS^?muu<(:hS"%h,S_f/fqDDp.$."&W$LY=l-IrWqk_82I6'lmpu4t1)erVg=I]q'7oQ\=P?""_-&-c/!A!UhC-a@g*r<+ol'VnnJ<'cmbSVXcm[hQ*SW;C8=G#4RId?ugPmT?B<(c@b,\X<_\Amt7j]$+6]47hY@Z8=tDf*;hoqhJ/h,c2A^Z*6JfUHdQ^==IQgK+d74RL[)$EMer5s7HmogTpu:h9<@HF:to6sfg^ifiE?o)TVcr?cA2fqgM^l0,a"g"k8e\J$`Z3\Xdbkt;kF#'9W"%"NAGWbJf5tg+5;ZZ>Mu[2=>WZ-0P@81*j"7e=`2a"Kkk:k7$.1o&r&+-,^0e/DPe4g@.$<*0P7GoVQ\73Tk^G?ou4qQ2-=]T)Dp2oa\StULYMQ)+1gB,HA#K<TQ5c9Na;^>RqA#pR1%qn7c@#+HA7Iq)M*?MD:+4(D=tYF%S\5e9fZ7t'b-1_2Nq>s+&7JG8q*Arig-PI1LSSYq09C>9o3a4lJ-qVY"`3Df@icaZ)hFFIC![a[=(ZNr.'pI%%0I_-dLsCk-O.Jj#acpF2;.k]pJ*AO'Y;#OH"]1K^[=Pk5)l`1Lde5a83bf)?I?6k,HUK;\RR194/P-gr!f6UK8SW'":T6d+YocP"TES0f%(7/pF(8JKU2"B#TVBp&q2]mO%\.Q]"]@TCg:qh>QN8\nG=AT#0<r;FF@kG6B-ofZ/=WAXTGJQ#b3bB%lh9WJ,'LmP^$9E-HXHp?lfOhpTj7VK[5'a4#t6QpRSrDYjq'fM#`jEo]:%]GZEVKpgN8?and6="DBNoi:s?n#pY;(e!?+cA&a5#OBc^GSGhI[q!d06"Udk=DL!9hf!o"'/YPHg'Xb&#,[qrF5*T3Pbn7U:nD>ud5X2T5Sh,cJaM9fA89(/9KSOr78:]>[,p:$*07rRJntuE.HN4)$Kio9VVa$aB8[t\B$j-"T=Ln%b6k7srh<Is_nj7`,^HLnLGQ_iGdC_[KBF9nS<KJ,/gUt%%bHL#CKrpO&AQ+/h_lL=W0J&("0P:;WkW.dkmF1eMk]*dm84>YM,rSnc41fe*NhocCRf72I#r+RHR=2s_n!"aACdF\*'UsEOD)>Z%g(A]/.'dS_)P.X?Vp8%Qb(%=YWu=HYB\si\]aYUJ)?D*JS5:KKD"cu2)sCW)>q4C8'Q)_d<LmAaf8rh4+'o_?MXR0.tUAXTKt#LktrRr>_1Yu4jk8`Y*:Sj0Q%_Vp`_qOFY<.?B6jG(?a0c`B23rg]=!Z_%VH6o%j0c"?M!V*DXWrun+p@L^XHDY`kAc^$L]#6kYDQ`;TnsCs(6KIH*6,nT4`-:ImtUsbl~>endstream
+Gb!#]hf%7/&q8/60lM%IN\">=Cq!230(&A8a`c.k$7lT*BPM@'9p$nsa74Y/(fIX[-ah]'*sr-:5`mkoIIiXr!\qWTptr^c\@dUR]*+9\gs7+bU($HS_Y*lLf9>@?Ld$cm]NL<$A=U[bLpCh6&&o.inn]0+@-2PRaA$'(6/!\h'm/k:KM,p7;[`=n,$`59_PPfk3/9"i<P$N]+j\Hlrbo=HNKcPf1ld`D7pHu$D#EnclUe]EO("D$;%C6"q0EZ"8NQ2K+A.66;4>PC;7:+M$smW9>p&nt!UY73SRDY&,r0+aW<2RoQ<H9F7.Hl6Ho-_DTUOHkB8Y,N&6's;GZBT-q$<NqXUt+5>_s4^+Vql/)($%9cit>+At0IP*2A-5A6\]jTKg^7M"5ZC:ND8sr\,9:E;0>Wb$fE*N>m&\JX'p(+(Sle=i#AY5D(qJ5sH9<6+Hj;X*P+#%X;.k6t*m]_@N7<$Pp7,6DF^\>q+8c@+b%sJZCmprur3[Up/.]?Q^&F!S/,Vnc?9%QE&;Z=eTk<GbM9N%d^L$['IK_3j#XJVh5Ur/!CQm+DJ]U)L+MWKiT>O':[iDD9uH;SuRO1E$[3:R;qOF-k57;^U6o!,?<)_L"<R*<\^XjA-RrEX@be;%[.B8ekOFT2mQS?@(AR&YgR-770F&IC!4Voj3Th<->/)r4rD4&fAko`>Q,Zja1V@Wb6"]?FJ>(Q1FKPUmcmSO941YD,3Eu6.i2m$YaV;;8a"QW.-+PH:pYG:+(.`02`^2U_+HqbO+@c5NJ,<*n!??F0CTT*HU(6I'fZYVY`#Z.+=i>R3b<[N"nTAq,XLCaCX&Tu60C_.5=`k^7KmLlOMFO/Isb72M'7$d\1^^1>m\PEd'K.$/A6.9Qr%k@,;gupD$hZJ!'[&YmpdoV/F7Q3WGT#e[&ME&dm!?;+;CQC@/#6=<YV]Y51DFo[Dt@]Umn0*2]njs#;U4/X7SN7ipd$:<t/b:!DJ/(q'!E[i?J&kc%7?O^id>.SOR]kE/1hZPe0]fYkL6dLQr%@os[lXD6q>@k?FurDpWS8f*-P1dLiM!ohX;$Y%gpi=B7q4.7o#,/u@THj\dirQ:q6]L)e&7HW,^0Xp#Slcf\;m(ansgA;5)ZVBPr"5RMe4$`/&0'u5n<N%,s=m@eA?UOZqepm+Z*R-W]$-9&:DF.nt;EbSOJTkm,a$"MeO%Fth7Tk)^ZaE&`<DM@>$dg-G1.a-;Lec$J8mP@HA?^GG3E7]0g:a[f[C6$fD%*jZl's[&I+Jk8fl^2\#91<A](3$-YMD.E<9BnQZ-<*o[A?hO-3q&JV-.HaJTk#q>*OShENSsR9#&uS^j%XC%?=Oe7q!$c[CAeG<_0$RjHXAtgaIPWlXI.ZN+\2LpmA0@.,Wqn_^rkDT`6J8YkIUIH$$i62M@.QAB/H`2\\sii]WV3@&G@TRglr+[NY-YNCUh-hqtJ&]0]u#I=Oe$CS_ue9iImX)_N@665LYCe9Ln,MLWUQQ'Z&RAe'G#kLqYT][t(;PckeI:[rj+kkTI0F_DS0"XbCd2\8GN9:n(]=fNO/Xkunb1TFQANcA3B,g\lb*P"=F9Gt5!nJnbeE,f/'PMOKV+4<mcSP/`nM1=i;dkgpa60@<lY$T'PIVL%[3hjIWKeZ"6QAt;>Opj`uTQuiPAOS#_(B5_2?8L$!fXgFt/9pq\iVWM;:Tddrq_pP.1>e0b<:%<2oiUUIp*(nOr)[311@>^fr5jkM#W^c+p\<rHVnkd[%YsotbmgKsPn_Qb8#Na=^P0p4>[9V.)gLrBseah[T9B2Xl2g\O/1,W\K%/Opl\Qem,6rtXVlG+Oo-<0Q$2NhZ&l^1&sX;YeiT@-@s?kb:`k"pcM3F9dSQJ?n7%i7YX\EgSIJ=T?f@>=Z)p?OD[LIO4h*9Nb'e"qDj?[SOZJ/`#_[+TV;U@@ggQj#YE1g4#I,tP;V9bT"a[V_#bP$.Z[0[G]\G-<G>P]^T[.=gdt9%3Ru4K",^poKg:j2!+-A@s@<:[)bg:6HmLS\U$sG57^T_k@TF.cikjRVBs+V\UVMgRC1g_X5T:I"$E`nW*TBY0V$)Z>=Qi),hsI.COX0EGR,0$O(QV@*sp"_ST:<`S8Z2%CK.S_Y_0!5?qJ])C=o^Y^$5\^HNXP84*@R3G;6Nfb?rX[2h2e9"sbNE2BkWBsWOcVpO5mkiQF?h@rs[RT)$^^'l-F?OL7_\#>Zt1's/)j\/MbnHNi>0oa5K3.kns:Bii@06BhLCAXm[X#+J\1=Bdk6e7a<j?1M@l=+oJeY%c8rUoR4g-8$656Lf`Ral-f4\'%%7WOMU8t1Xj?gm_r"6lY:p]HV*gN6,`<`1?)\?6*:DoLeSPt!FiAZlhq:,VBCZjI=qm5NG%^E0;V!S]O.W6cN-9`+q,Ks84!etIp?5.[/DBKbVcJZIXH&Eg`iELMdaLPi:Ge28"n7De=rc$NL;>bN6d]9XE^U)c5eejnD/Gdu4$pjG^eXf%KMoaiTR2e1T$hd-4Q<(+-C5_Du"b-O?$\IpjYcUi%S\k4"f@FR^?r^6M>e[`>>TB5#r"nYLaK/ro/E.a1GJFb,1s#bjrrr]Ll&mt~>endstream
 endobj
 157 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 504
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 556
 >>
 stream
-GatUn]l)RY'Lm:0`OFA(CApa<-"W!o1eWTLctK)F.9]V"R0q'uq$Y=Pi&Cml+:EsOa`HqH5Rmu&5+d-(2Ds\/%\BCYJ.!Pts28364=<e"N/`_9V+q/s,V)06-s0f,jAH[c_R8pMM9D"hA8,S6=OitY7_.ZN8$)uJmI8_8A*kA>Z*iV*)s[p.\3g-5olV8FL/\c1c>XXc]D.aU-a,HT6]h^"TuYXUY765NjRFhb;.>iKKu;\YE%P*P?5.X1\DIe=qd00g\6/V4o2rkT<hq`H`i>1.O<WesXCap<_W5V`optE0`Y1;=HGL217lk@q=0D'Z%>Ig;.Aq8Ac4f)hEHl!dc7;&'?.N0X(#Pt"I<rEDD:A,<^mUPGpVC4JA%,'5b'-pZ#XQ)%<ATs-#M]*sL,jnmU9(06XT$kTk>9_aPr5bfS:$\.bPmuc/EKs]3#=dNnZZn1_1+dt+,D_Q$(Ye3p8#1I*9j,JnUX0jY6F`qU+DXlr0SW&#8X3+E<~>endstream
+GatUnbtd:Q'LqhBMS#XBLjp&X8_DFH@5A9VOk<X5>fTQ$:$Q+*qYDG75q8GQ+OlB^h.rYKo>q[P&>7K%#Cp@ppa6665eR?D&;0fqgt0qh1j=i(-kW*;Ls_BL!YAj%a\"f9B0"pYgMl,mV3!E&PJA)E;0NA5_DYI*C=+Q1qDSRN@s/DNAVS#X`[]p5)X?3Vrs1tUO\/$`#qi&%#G7aBki3p9O=(HVOMgV]*t88Xb/.FVK>]#M$JVOU^p^ILd6*2AZhQuXoF7>(q%fiqLse+U1-d9;$c2o*$-d]T!BT[>GDl"ME'TSmpn2gL8Mf;/_0)[,8)?;r4rO:[O;o:dlQj*\mJ6:Gl@j:_\kD[#BD#RkAB.`r\B/cUGU%%b]]^*LZ4g80YH1*oo0`Ob?]tE;QP]Q4hk4(75<ckgdqJ!^Wd!j;GN\Cu=sPAeX6X\W+RRg=$&^^TC#*J#'LDe.;W)hdhRE"h8fU`cBj#!1X#,&Us5<K0cS%lM<-YI]@dG5MqhFa_,HF5m44P24O>^5.EA+tF*XCbP7XhJ\kE#NT61bE=k9c/~>endstream
 endobj
 xref
 0 158
@@ -1193,95 +1193,95 @@ xref
 0001158867 00000 n 
 0001159079 00000 n 
 0001159316 00000 n 
-0001159519 00000 n 
-0001159728 00000 n 
-0001159917 00000 n 
-0001160176 00000 n 
-0001160384 00000 n 
-0001160602 00000 n 
-0001160800 00000 n 
-0001161031 00000 n 
-0001161119 00000 n 
-0001161472 00000 n 
-0001161548 00000 n 
-0001161688 00000 n 
-0001161777 00000 n 
-0001161881 00000 n 
-0001161977 00000 n 
-0001162131 00000 n 
-0001162218 00000 n 
-0001162320 00000 n 
-0001162414 00000 n 
-0001162562 00000 n 
-0001162681 00000 n 
-0001162782 00000 n 
-0001162937 00000 n 
-0001163027 00000 n 
-0001163130 00000 n 
-0001163233 00000 n 
-0001163334 00000 n 
-0001163426 00000 n 
-0001163577 00000 n 
-0001163692 00000 n 
-0001163804 00000 n 
-0001163918 00000 n 
-0001164033 00000 n 
-0001164146 00000 n 
-0001164240 00000 n 
-0001164396 00000 n 
-0001164496 00000 n 
-0001164610 00000 n 
-0001164724 00000 n 
-0001164838 00000 n 
-0001164955 00000 n 
-0001165072 00000 n 
-0001165189 00000 n 
-0001165312 00000 n 
-0001165435 00000 n 
-0001165558 00000 n 
-0001165673 00000 n 
-0001165795 00000 n 
-0001165917 00000 n 
-0001166039 00000 n 
-0001166161 00000 n 
-0001166269 00000 n 
-0001166389 00000 n 
-0001166483 00000 n 
-0001166764 00000 n 
-0001167578 00000 n 
-0001168256 00000 n 
-0001170499 00000 n 
-0001173084 00000 n 
-0001175193 00000 n 
-0001178286 00000 n 
-0001180928 00000 n 
-0001183363 00000 n 
-0001186702 00000 n 
-0001187675 00000 n 
-0001190370 00000 n 
-0001192780 00000 n 
-0001194368 00000 n 
-0001195487 00000 n 
-0001197025 00000 n 
-0001198562 00000 n 
-0001199909 00000 n 
-0001201397 00000 n 
-0001202802 00000 n 
-0001204124 00000 n 
-0001205907 00000 n 
-0001207330 00000 n 
-0001208784 00000 n 
-0001210502 00000 n 
-0001212002 00000 n 
-0001213461 00000 n 
-0001215160 00000 n 
-0001216850 00000 n 
-0001218512 00000 n 
-0001221174 00000 n 
+0001159518 00000 n 
+0001159727 00000 n 
+0001159979 00000 n 
+0001160170 00000 n 
+0001160378 00000 n 
+0001160596 00000 n 
+0001160794 00000 n 
+0001161032 00000 n 
+0001161120 00000 n 
+0001161473 00000 n 
+0001161549 00000 n 
+0001161689 00000 n 
+0001161778 00000 n 
+0001161882 00000 n 
+0001161978 00000 n 
+0001162132 00000 n 
+0001162219 00000 n 
+0001162321 00000 n 
+0001162415 00000 n 
+0001162563 00000 n 
+0001162682 00000 n 
+0001162783 00000 n 
+0001162938 00000 n 
+0001163028 00000 n 
+0001163131 00000 n 
+0001163234 00000 n 
+0001163335 00000 n 
+0001163427 00000 n 
+0001163578 00000 n 
+0001163693 00000 n 
+0001163805 00000 n 
+0001163919 00000 n 
+0001164034 00000 n 
+0001164147 00000 n 
+0001164241 00000 n 
+0001164397 00000 n 
+0001164497 00000 n 
+0001164611 00000 n 
+0001164725 00000 n 
+0001164839 00000 n 
+0001164956 00000 n 
+0001165073 00000 n 
+0001165190 00000 n 
+0001165313 00000 n 
+0001165436 00000 n 
+0001165559 00000 n 
+0001165674 00000 n 
+0001165796 00000 n 
+0001165918 00000 n 
+0001166040 00000 n 
+0001166162 00000 n 
+0001166270 00000 n 
+0001166390 00000 n 
+0001166484 00000 n 
+0001166765 00000 n 
+0001167579 00000 n 
+0001168257 00000 n 
+0001170500 00000 n 
+0001173085 00000 n 
+0001175194 00000 n 
+0001178287 00000 n 
+0001180929 00000 n 
+0001183364 00000 n 
+0001186703 00000 n 
+0001187676 00000 n 
+0001190371 00000 n 
+0001192781 00000 n 
+0001194369 00000 n 
+0001195488 00000 n 
+0001197026 00000 n 
+0001198563 00000 n 
+0001199910 00000 n 
+0001201398 00000 n 
+0001202803 00000 n 
+0001204125 00000 n 
+0001205908 00000 n 
+0001207331 00000 n 
+0001208785 00000 n 
+0001210503 00000 n 
+0001212003 00000 n 
+0001213462 00000 n 
+0001215161 00000 n 
+0001216851 00000 n 
+0001218513 00000 n 
+0001221191 00000 n 
 trailer
 <<
 /ID 
-[<ae3a72a5e171a8a64af02f7daf45dabb><ae3a72a5e171a8a64af02f7daf45dabb>]
+[<830b5ee46f0a4163618dd5468d15ecfc><830b5ee46f0a4163618dd5468d15ecfc>]
 % ReportLab generated PDF document -- digest (opensource)
 
 /Info 81 0 R
@@ -1289,5 +1289,5 @@ trailer
 /Size 158
 >>
 startxref
-1221770
+1221839
 %%EOF

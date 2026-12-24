@@ -58,6 +58,8 @@ These two have not been confirmed by walking the party: in the session that chec
 
 The class, race and spell-school orders were checked against the `*SENSEIS` records on the disk, whose classes the game shows as So, Pa, Wa, Ba and Wi, and against a sheet's spell levels.
 
+**Gold multiplication**, the trick in the clue book, was tested on a copy of the disk. Three characters pooled 1,136,683 gold (P on the second page of a sheet). The first was removed in the Guild, which saves the record, and added again; the pool went to the second, who was removed too. Going back to an empty Guild without saving anything else, and adding both again from that disk, gave each of them 1,136,683.
+
 ### Attributes
 
 Six values share the four bytes, three to a pair: St, IQ and Dx in `+$10`/`+$11`, then Cn, Lk and the hit points the character was rolled with in `+$12`/`+$13`. Character creation packs them at `$436B` and the sheet unpacks them at `$43A6`:

@@ -31,6 +31,8 @@ One quirk of the stage timer: `$AC58` loads the high byte `$052C` and tests `BPL
 
 Any key during the demonstration opens the options screen (mode `2`). Return accepts one player (Space changes it), the difficulty is typed as a digit from 1 to 5 and Return, and Return on "Start Game" begins. Started at difficulty 3, the game began on floor 3. The screen also lists F1 (quit to the demonstration), F5 (sound) and F7 (pause), and Space switches between punches and kicks during play.
 
+`$855D` gives player 1 two spare lives (`LDA #$02`). The published `POKE 34142,n` changes that `2` at `$855E`. Tried from the options screen: with 2 a death left 1, with 99 it left 98 and with 128 it left 127.
+
 ## Floor select
 
 The trainer's floor buttons write the floor to both `$0542` and `$0543`. The floor being played doesn't change at once; the next life starts on the new one, because `$83FB` loads `$0542` from `$0543`. Set to floor 2 with the clock nearly out, Thomas came back facing right at the far end of floor 2, with 2F lit on the panel; without it he came back on floor 1. Climbing the stairs instead runs `$B28A`, which adds one to both.

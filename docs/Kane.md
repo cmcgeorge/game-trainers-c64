@@ -96,11 +96,15 @@ Each pair of runs started from the same snapshot with the same input.
 | One arrow can hit two birds. The arrow is held still while a bird falls (`$11CE`-`$11D0` not zero), and a bird counts as hit when its sprite and the arrow's are both in the VIC's collision register | `$1B5C`, `$1BD6`; `$D01E` copied to `$1027` |
 | Horse's speed `-3` to `3`, one gear every 15 ticks | `$101F`, `$1023`, `$2AC5`-`$2BCF` |
 | No jump at speed 0; in the first gear only once `$1023` is below 9; at once in gears 2 and 3 | `$2B18`, `$2B25`, `$1024` |
-| Time bonus at 4.00 miles | `$233E`, `$2345`-`$236B` |
-| The revolver is refilled at the right edge (X = `$0180`). The left edge (X = `$0010`) only stops Kane | `$38B0`-`$38E4`; `$386B`, `$3877` |
+| Time bonus at 4.00 miles: 15, 20 or 25 points, counted X times. With minutes left, X is the seconds (packed decimal read as binary) plus `$50`. With none, the code skips that sum and X is the 0 left in `$10`, which the loop counts as 256 | `$233E`, `$2345`-`$236B`. Measured in round 1: 1:19 paid 1,768, 1:03 paid 1,406, 0:58 and 0:19 both paid 4,001 |
+| F1 on the ride starts it again | Measured: clock 0:14 → 2:00, distance 2.50 → 0.00, lives unchanged |
+| A gunman's shot counts only while Kane stands still or fires | Measured: 90 s of walking left and right cost no lives, standing still cost 9 |
+| The revolver is refilled at the right edge (X = `$0180`). The left edge (X = `$0010`) only stops Kane | `$38B0`-`$38E4`; `$386B`, `$3877`. Measured at the right edge: 2 bullets → 6 |
 | Carriages to pass (3, 7, 17) in `$3D`. Only speed `-3` gains on the train | `$2001`-`$202E`, `$209A`, `$20F8` |
 | The course starts again at 3.99 miles when the chase reaches 0.00 | `$2109`, `$81A0` |
 | The course is 5 rows of 400 characters. Only the bottom row, `$8650`-`$87DF`, holds obstacles: characters 111-112 scrub, 113-114 boulder, 115-116 stump | `$8010`-`$87DF`, copied to the screen by `$3017`; collision at `$29C4` |
+
+The guide's POKEs, published by gamesexplained, are the variables above in decimal: 36780 is `$8FAC`, 36784 is `$8FB0`, 71 and 72 are `$47` and `$48`, and 36770 is `$8FA2`. A test of its `POKE 61,1` (one carriage to pass) decided nothing, so the guide leaves it out.
 
 ## Signatures
 

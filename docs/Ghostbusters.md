@@ -65,6 +65,15 @@ Each pair of runs started from the same saved state with the same input.
 | Walk the men into each other | "YOU CROSSED THE STREAMS", two men and all power lost | The beams cross, nothing happens |
 | Walk into the Marshmallow Man | Both men squashed, game lost | Both reach the door, game won |
 
+### What the strategy guide relies on
+
+| Rule in the guide | Evidence |
+|---|---|
+| Men facing the same way don't cross the streams | Three tries each from the same saved state: facing the same way, 3 men and power left every time; facing each other, 3 → 1 men and no power every time |
+| `POKE 38454,96` makes everything free | `$9636` subtracts from the balance, and `60` makes it return at once. Buying the hearse: $300,000 → $295,200 without it, $300,000 with it. It fits this image, where the byte is `F8` |
+| The "frozen Slimer" | Not seen. Ten tries with the men 5 to 16 dots apart: the ghost kept moving, and was caught 1 time in 6, the same as with the men far apart |
+| A blank name with account 614 gives $300,000 | Typed in. INGO with INGO is accepted too, but its balance is `FC 00 00`, which isn't a decimal number |
+
 ## The finale
 
-When PK energy reaches 9999 the Keymaster and Gatekeeper meet at Zuul. The code at `$7C41` compares the balance with the starting balance. With less, the bank forecloses and the game ends. With as much or more, the Marshmallow Man scene begins. "Start the finale" sets PK energy to 9990, tops up the balance if needed, and lets the game do the rest. It took about nine seconds.
+As PK energy nears 9999 the Keymaster and Gatekeeper meet at Zuul. (The code study at gamesexplained saw them meet anywhere from 8,495 to 9,999.) The code at `$7C41` compares the balance with the starting balance. With less, the bank forecloses and the game ends. With as much or more, the Marshmallow Man scene begins. "Start the finale" sets PK energy to 9990, tops up the balance if needed, and lets the game do the rest. It took about nine seconds.

@@ -38,7 +38,7 @@ The routine at `$7875` ends with `DEC $9B; RTS`, and its caller at `$BD5E` goes 
 
 Two other cheats reach the same place:
 
-- The Triad release opens with a menu that turns limited lives off and picks the starting level. Its lives cheat doesn't touch `$7887`. The code at `$BD6D` checks a flag at `$03F4` and, if it is set, puts the last life back with `INC $9B`. You still count down to one life, and the trainer's switch rightly stays off.
+- The Triad release opens with a menu that turns limited lives off and picks the starting level. Turning them off runs `DEC $7887`, which makes the `C6` a `C5`: the same patch as the trainer's, so the trainer's switch shows as on. It is still there when the game asks for side 2. (An earlier version of this page took `$03F4` for the menu's flag. It is the apple's place in the inventory; see below.)
 - The published `POKE 30855,165` puts `A5` (`LDA $9B`) at `$7887`. It has the same effect as the trainer's `C5`, but the trainer doesn't recognise it and shows the switch as unavailable.
 
 ### Evidence
@@ -51,6 +51,8 @@ Each pair of runs started from the same Level 1 snapshot.
 | Drown in the river / run the death handler at `$7887` | lives `3` → `2` | `3` → `3` |
 | Land one blow on a guard (`$6D98`) | enemy damage `0` → `4` | enemy damage `0` → `32` (guard defeated at once) |
 | Trainer connected across Level 1 and Level 2, all cheats on | | stays connected across disk swap; health `32`, ammo `99` |
+| RUN/STOP, with Triad's limited lives off | lives `3` → `2` | `3` → `3`, `$7887` reads `C5 9B` |
+| RUN/STOP, with `POKE 30855,165` | lives `3` → `2` | `3` → `3`, and the health bar still refills |
 
 ## Actions
 
@@ -61,6 +63,19 @@ Each pair of runs started from the same Level 1 snapshot.
 ## Controls
 
 Joystick in port 2. `SPACE` changes weapon, `F3` and `F5` change object, `F1` turns the music on or off and `F7` pauses. Fire with a diagonal picks things up. `RUN/STOP` is suicide: it takes a life and refills the health bar.
+
+## What the strategy guide relies on
+
+[LastNinja_Guide.pdf](LastNinja_Guide.pdf) gives these rules without addresses. This is where each was read or measured. None changes the trainer.
+
+| Rule in the guide | Where |
+|---|---|
+| Finishing a level adds a life only for an apple still held, or on leaving level 1 with one life | `$6E36`-`$6E51`. Measured: 1 life → 2 and 3 → 3 without an apple, 1 → 2 and 3 → 4 with one |
+| An apple held when the last life goes gives that life back | `$BD6D`, which tests `$03F4`, the apple's place in the inventory (*read only from code*) |
+| Without the pouch every other object is refused; weapons and magic aren't | `$596C`. A start on level 2 from Triad's menu had an empty inventory and three lives |
+| Taking the rose without the glove in hand sets the power to 0 | `$598B`-`$599C` (*read only from code*) |
+| A fighter in a forward somersault can't be hit | `$7ED8`-`$7EDF` (*read only from code*) |
+| SHIFT with + and - | Measured: 52.5 game ticks a second normally, 122.5 at the fastest, 30 at the slowest |
 
 ## Signatures
 
